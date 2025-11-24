@@ -1,6 +1,6 @@
 # Overview
 
-بركة (Baraka) Tracker is a personal spiritual and wellness tracking application built with React Native and Expo. It's designed as a single-user mobile app for tracking daily Islamic practices, Quran memorization, nutrition, and personal wellness goals. The app features a tab-based navigation system with RTL (right-to-left) layout support for Arabic content, and includes both light and dark theme modes.
+بركة (Baraka) Tracker is a personal spiritual and wellness tracking application built with React Native and Expo. It's designed as a single-user mobile app for tracking daily Islamic practices, Quran memorization, nutrition, and personal wellness goals. The app features a stack-based navigation system with RTL (right-to-left) layout support for Arabic content, and includes both light and dark theme modes with a beautiful rose and beige color palette.
 
 # User Preferences
 
@@ -16,9 +16,10 @@ Preferred communication style: Simple, everyday language.
 - TypeScript for type safety with strict mode enabled
 
 **Navigation Structure:**
-- Primary navigation via bottom tabs (`@react-navigation/bottom-tabs`)
-- 5 tabs in RTL order: Profile, Nutrition, Dashboard (center), Quran, Worship
-- Stack navigation for nested screens (Profile stack includes settings/crash test)
+- Primary navigation via stack navigator (`@react-navigation/native-stack`)
+- 5 main screens: Dashboard (home), Worship, Quran, Nutrition, Profile
+- Dashboard features 4 navigation cards with haptic feedback to access main sections
+- No bottom tab bar - cleaner, simplified navigation experience
 - Dashboard uses transparent header with custom navigation
 
 **UI Components:**
@@ -30,6 +31,9 @@ Preferred communication style: Simple, everyday language.
 **Styling System:**
 - Centralized theme constants in `constants/theme.ts`
 - Dual theme support (light/dark) with comprehensive color palettes
+- **Color Palette (November 2024 Update):**
+  - Light mode: Rose pink (#e495b9) primary, dark brown (#2C0703) text, beige (#f4eee4) background root, soft pink (#f4dada) secondary backgrounds
+  - Dark mode: Rose pink (#e495b9) primary, beige (#f4eee4) text, dark brown (#2C0703) background root
 - Consistent spacing scale (xs: 4px through 4xl: 48px)
 - Typography system with semantic sizes (h1-h4, body, small, link)
 - Border radius presets for UI consistency
