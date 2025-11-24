@@ -1,34 +1,58 @@
-import React, { useState } from "react";
+import React from "react";
 import { View, StyleSheet, Pressable, ScrollView } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { MainStackParamList } from "@/navigation/MainStackNavigator";
 import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
 import { useTheme } from "@/hooks/useTheme";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
-import { Colors, Spacing, BorderRadius, Typography, Shadow } from "@/constants/theme";
+import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
+import * as Haptics from "expo-haptics";
 
-export default function DashboardScreen() {
+type DashboardScreenProps = {
+  navigation: NativeStackNavigationProp<MainStackParamList, "Dashboard">;
+};
+
+export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   const { theme, isDark } = useTheme();
   const insets = useSafeAreaInsets();
-  const tabBarHeight = useBottomTabBarHeight();
-  const [showQuickAdd, setShowQuickAdd] = useState(false);
 
   const headerHeight = 90;
 
-  const stats = [
-    { id: "worship", title: "العبادات", completed: 3, total: 5, icon: "star" },
-    { id: "quran", title: "القرآن", completed: 2, total: 3, icon: "book" },
-    { id: "nutrition", title: "التغذية", completed: 2, total: 3, icon: "coffee" },
-    { id: "exercise", title: "الرياضة", completed: 1, total: 1, icon: "activity" },
-    { id: "reading", title: "القراءة", completed: 0, total: 1, icon: "book-open" },
+  const menuItems = [
+    {
+      id: "worship",
+      title: "العبادات",
+      icon: "star",
+      screen: "Worship" as keyof MainStackParamList,
+      color: "#2A9D8F",
+    },
+    {
+      id: "quran",
+      title: "القرآن",
+      icon: "book",
+      screen: "Quran" as keyof MainStackParamList,
+      color: "#E76F51",
+    },
+    {
+      id: "nutrition",
+      title: "التغذية",
+      icon: "coffee",
+      screen: "Nutrition" as keyof MainStackParamList,
+      color: "#F4A261",
+    },
+    {
+      id: "profile",
+      title: "الملف الشخصي",
+      icon: "user",
+      screen: "Profile" as keyof MainStackParamList,
+      color: "#264653",
+    },
   ];
 
-  const getProgressColor = (completed: number, total: number) => {
-    const percentage = (completed / total) * 100;
-    if (percentage === 100) return isDark ? Colors.dark.success : Colors.light.success;
-    if (percentage >= 50) return isDark ? Colors.dark.primary : Colors.light.primary;
-    return isDark ? Colors.dark.textSecondary : Colors.light.textSecondary;
+  const handleNavigate = (screen: keyof MainStackParamList) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    navigation.navigate(screen);
   };
 
   return (
@@ -66,67 +90,38 @@ export default function DashboardScreen() {
           styles.content,
           {
             paddingTop: headerHeight + Spacing.xl,
-            paddingBottom: tabBarHeight + Spacing["5xl"] + Spacing.xl,
+            paddingBottom: insets.bottom + Spacing["3xl"],
           },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <ThemedText style={styles.sectionTitle}>إنجازات اليوم</ThemedText>
+        <ThemedText style={styles.sectionTitle}>الأقسام</ThemedText>
 
-        <View style={styles.statsGrid}>
-          {stats.map((stat) => (
+        <View style={styles.menuGrid}>
+          {menuItems.map((item) => (
             <Pressable
-              key={stat.id}
+              key={item.id}
               style={({ pressed }) => [
-                styles.statCard,
+                styles.menuCard,
                 {
                   backgroundColor: theme.backgroundDefault,
                   borderColor: theme.border,
                   opacity: pressed ? 0.7 : 1,
                 },
               ]}
+              onPress={() => handleNavigate(item.screen)}
             >
               <View
                 style={[
-                  styles.iconContainer,
+                  styles.menuIconContainer,
                   {
-                    backgroundColor: isDark
-                      ? Colors.dark.backgroundSecondary
-                      : Colors.light.backgroundSecondary,
+                    backgroundColor: item.color + "20",
                   },
                 ]}
               >
-                <Feather
-                  name={stat.icon as any}
-                  size={20}
-                  color={getProgressColor(stat.completed, stat.total)}
-                />
+                <Feather name={item.icon as any} size={28} color={item.color} />
               </View>
-              <ThemedText style={styles.statTitle}>{stat.title}</ThemedText>
-              <View style={styles.progressContainer}>
-                <View
-                  style={[
-                    styles.progressBar,
-                    { backgroundColor: theme.border },
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.progressFill,
-                      {
-                        width: `${(stat.completed / stat.total) * 100}%`,
-                        backgroundColor: getProgressColor(
-                          stat.completed,
-                          stat.total
-                        ),
-                      },
-                    ]}
-                  />
-                </View>
-                <ThemedText style={styles.statCount}>
-                  {stat.completed}/{stat.total}
-                </ThemedText>
-              </View>
+              <ThemedText style={styles.menuTitle}>{item.title}</ThemedText>
             </Pressable>
           ))}
         </View>
@@ -218,22 +213,6 @@ export default function DashboardScreen() {
           </View>
         </View>
       </ScrollView>
-
-      <Pressable
-        style={({ pressed }) => [
-          styles.fab,
-          {
-            bottom: tabBarHeight + Spacing.xl,
-            right: Spacing.xl,
-            backgroundColor: isDark ? Colors.dark.primary : Colors.light.primary,
-            opacity: pressed ? 0.8 : 1,
-            ...Shadow.fab,
-          },
-        ]}
-        onPress={() => setShowQuickAdd(!showQuickAdd)}
-      >
-        <Feather name="plus" size={24} color="#FFFFFF" />
-      </Pressable>
     </View>
   );
 }
@@ -279,50 +258,33 @@ const styles = StyleSheet.create({
     fontWeight: Typography.h4.fontWeight,
     marginBottom: Spacing.lg,
   },
-  statsGrid: {
+  menuGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     marginHorizontal: -Spacing.sm,
     marginBottom: Spacing["3xl"],
   },
-  statCard: {
+  menuCard: {
     width: "47%",
     margin: Spacing.sm,
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
+    padding: Spacing.xl,
+    borderRadius: BorderRadius.md,
     borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: BorderRadius.xs,
+  menuIconContainer: {
+    width: 60,
+    height: 60,
+    borderRadius: BorderRadius.md,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: Spacing.md,
   },
-  statTitle: {
+  menuTitle: {
     fontSize: Typography.body.fontSize,
     fontWeight: "600",
-    marginBottom: Spacing.sm,
-  },
-  progressContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.sm,
-  },
-  progressBar: {
-    flex: 1,
-    height: 6,
-    borderRadius: BorderRadius.full,
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: "100%",
-    borderRadius: BorderRadius.full,
-  },
-  statCount: {
-    fontSize: Typography.small.fontSize,
-    opacity: 0.7,
+    textAlign: "center",
   },
   activityCard: {
     borderRadius: BorderRadius.sm,
@@ -354,13 +316,5 @@ const styles = StyleSheet.create({
   activityTime: {
     fontSize: Typography.small.fontSize,
     opacity: 0.6,
-  },
-  fab: {
-    position: "absolute",
-    width: 56,
-    height: 56,
-    borderRadius: BorderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });
