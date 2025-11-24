@@ -28,12 +28,12 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
   },
   icon: {
-    width: 28,
-    height: 28,
-    marginRight: Spacing.sm,
+    width: 32,
+    height: 32,
+    marginLeft: Spacing.sm,
   },
   title: {
-    fontSize: 17,
-    fontWeight: "600",
+    fontSize: 20,
+    fontWeight: "700",
   },
 });
