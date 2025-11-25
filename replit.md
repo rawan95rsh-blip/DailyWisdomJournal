@@ -20,7 +20,8 @@ Preferred communication style: Simple, everyday language.
 - 5 main screens: Dashboard (home), Worship, Quran, Nutrition, Profile
 - Dashboard features 4 navigation cards with haptic feedback to access main sections
 - No bottom tab bar - cleaner, simplified navigation experience
-- Dashboard uses transparent header with custom navigation
+- All screens have visible header bar with "بركة" title and themed colors
+- Dashboard includes greeting section with settings button
 
 **UI Components:**
 - Custom themed components (ThemedText, ThemedView) that adapt to light/dark modes
@@ -60,6 +61,14 @@ Preferred communication style: Simple, everyday language.
 **Haptic Feedback:**
 - Uses expo-haptics for tactile feedback on user interactions
 - Different impact styles for different actions (light for toggles, success notification for completions)
+
+**App Icon & Branding:**
+- Custom-designed app icon featuring crescent moon and lotus petal elements
+- Reflects spiritual and peaceful nature of the app
+- Color palette: Rose pink (#e495b9), beige (#f4eee4), and dark brown (#2C0703)
+- Minimalist geometric design with subtle transparency and depth
+- Adaptive icons for Android with matching theme colors
+- Consistent branding across app icon, splash screen, and favicon
 
 ## Data Storage
 
