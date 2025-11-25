@@ -1,42 +1,45 @@
 import { Platform } from "react-native";
 
-const primaryRose = "#e495b9";
-const primaryRoseDark = "#d07aa3";
+const darkScarlet = "#4E0714";
+const antiqueRuby = "#781727";
+const deepPuce = "#AC5B67";
+const pinkPearl = "#E2B3C2";
+const almond = "#EFD4C4";
 
 export const Colors = {
   light: {
-    primary: "#e495b9",
-    primaryDark: "#d07aa3",
-    primaryLight: "#f0b5d0",
-    text: "#2C0703",
-    textSecondary: "#6B4745",
+    primary: deepPuce,
+    primaryDark: antiqueRuby,
+    primaryLight: pinkPearl,
+    text: darkScarlet,
+    textSecondary: antiqueRuby,
     buttonText: "#FFFFFF",
-    tabIconDefault: "#9B7876",
-    tabIconSelected: primaryRose,
-    link: "#e495b9",
-    success: "#A8C5A8",
-    border: "#f4dada",
-    backgroundRoot: "#f4eee4",
+    tabIconDefault: deepPuce,
+    tabIconSelected: antiqueRuby,
+    link: antiqueRuby,
+    success: "#7A9B7A",
+    border: pinkPearl,
+    backgroundRoot: almond,
     backgroundDefault: "#FFFFFF",
-    backgroundSecondary: "#f4dada",
-    backgroundTertiary: "#f0d5d5",
+    backgroundSecondary: pinkPearl,
+    backgroundTertiary: "#F5E6DE",
   },
   dark: {
-    primary: "#e495b9",
-    primaryDark: "#d07aa3",
-    primaryLight: "#f0b5d0",
-    text: "#f4eee4",
-    textSecondary: "#D4BEBF",
-    buttonText: "#2C0703",
-    tabIconDefault: "#B09A9A",
-    tabIconSelected: "#e495b9",
-    link: "#f0b5d0",
-    success: "#B8D5B8",
-    border: "#5C3838",
-    backgroundRoot: "#2C0703",
-    backgroundDefault: "#3D1A17",
-    backgroundSecondary: "#4D2521",
-    backgroundTertiary: "#6B4745",
+    primary: pinkPearl,
+    primaryDark: deepPuce,
+    primaryLight: almond,
+    text: almond,
+    textSecondary: pinkPearl,
+    buttonText: darkScarlet,
+    tabIconDefault: deepPuce,
+    tabIconSelected: pinkPearl,
+    link: pinkPearl,
+    success: "#8AAF8A",
+    border: antiqueRuby,
+    backgroundRoot: darkScarlet,
+    backgroundDefault: antiqueRuby,
+    backgroundSecondary: "#5A1520",
+    backgroundTertiary: deepPuce,
   },
 };
 
