@@ -28,51 +28,28 @@ export default function MainStackNavigator() {
     <Stack.Navigator
       initialRouteName="Dashboard"
       screenOptions={{
-        headerStyle: {
-          backgroundColor: theme.backgroundRoot,
-        },
-        headerTitleStyle: {
-          fontWeight: "600",
-          fontSize: 17,
-          color: theme.text,
-        },
-        headerTintColor: theme.text,
+        headerShown: false,
       }}
     >
       <Stack.Screen
         name="Dashboard"
         component={DashboardScreen}
-        options={{
-          title: "بركة",
-        }}
       />
       <Stack.Screen
         name="Worship"
         component={WorshipScreen}
-        options={{
-          title: "العبادات",
-        }}
       />
       <Stack.Screen
         name="Quran"
         component={QuranScreen}
-        options={{
-          title: "القرآن",
-        }}
       />
       <Stack.Screen
         name="Nutrition"
         component={NutritionScreen}
-        options={{
-          title: "التغذية",
-        }}
       />
       <Stack.Screen
         name="Profile"
         component={ProfileScreen}
-        options={{
-          title: "الملف الشخصي",
-        }}
       />
     </Stack.Navigator>
   );

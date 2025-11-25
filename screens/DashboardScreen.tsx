@@ -54,27 +54,6 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
 
   return (
     <ScreenScrollView showsVerticalScrollIndicator={false}>
-        <View style={styles.greetingSection}>
-          <View>
-            <ThemedText style={styles.greeting}>السلام عليكم</ThemedText>
-            <ThemedText style={styles.date}>
-              الأحد ١٦ جمادى الأولى ١٤٤٧
-            </ThemedText>
-          </View>
-          <Pressable
-            style={({ pressed }) => [
-              styles.settingsButton,
-              { opacity: pressed ? 0.7 : 1 },
-            ]}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              navigation.navigate("Profile");
-            }}
-          >
-            <Feather name="settings" size={24} color={theme.text} />
-          </Pressable>
-        </View>
-
         <ThemedText style={styles.sectionTitle}>الأقسام</ThemedText>
 
         <View style={styles.menuGrid}>
@@ -197,24 +176,6 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  greetingSection: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: Spacing["2xl"],
-  },
-  greeting: {
-    fontSize: Typography.h3.fontSize,
-    fontWeight: Typography.h3.fontWeight,
-    marginBottom: Spacing.xs,
-  },
-  date: {
-    fontSize: Typography.small.fontSize,
-    opacity: 0.7,
-  },
-  settingsButton: {
-    padding: Spacing.sm,
-  },
   sectionTitle: {
     fontSize: Typography.h4.fontSize,
     fontWeight: Typography.h4.fontWeight,
