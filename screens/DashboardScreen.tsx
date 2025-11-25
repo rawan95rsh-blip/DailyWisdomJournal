@@ -63,8 +63,8 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
               style={({ pressed }) => [
                 styles.menuCard,
                 {
-                  backgroundColor: theme.backgroundDefault,
-                  borderColor: theme.border,
+                  backgroundColor: theme.backgroundSecondary,
+                  borderColor: theme.primary,
                   opacity: pressed ? 0.7 : 1,
                 },
               ]}
