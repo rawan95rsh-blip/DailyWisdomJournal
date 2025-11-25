@@ -54,18 +54,18 @@ export default function QuranScreen() {
   };
 
   return (
-    <ScreenKeyboardAwareScrollView>
-      <View
-        style={[
-          styles.progressCard,
-          {
-            backgroundColor: isDark
-              ? Colors.dark.primary + "20"
-              : Colors.light.primary + "20",
-            borderColor: isDark ? Colors.dark.primary : Colors.light.primary,
-          },
-        ]}
-      >
+    <ScreenKeyboardAwareScrollView contentContainerStyle={styles.scrollContent}>
+        <View
+          style={[
+            styles.progressCard,
+            {
+              backgroundColor: isDark
+                ? Colors.dark.primary + "20"
+                : Colors.light.primary + "20",
+              borderColor: isDark ? Colors.dark.primary : Colors.light.primary,
+            },
+          ]}
+        >
         <View style={styles.progressHeader}>
           <ThemedText style={styles.progressTitle}>التقدم الكلي</ThemedText>
           <ThemedText style={styles.progressPercentage}>
@@ -189,6 +189,9 @@ export default function QuranScreen() {
 }
 
 const styles = StyleSheet.create({
+  scrollContent: {
+    paddingBottom: 80,
+  },
   progressCard: {
     padding: Spacing.xl,
     borderRadius: BorderRadius.sm,

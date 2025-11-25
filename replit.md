@@ -20,13 +20,19 @@ Preferred communication style: Simple, everyday language.
 - 5 main screens: Dashboard (home), Worship, Quran, Nutrition, Profile
 - Dashboard features 4 navigation cards with haptic feedback to access main sections
 - No bottom tab bar - cleaner, simplified navigation experience
-- All screens have visible header bar with "بركة" title and themed colors
-- Dashboard includes greeting section with settings button
+- **No header bars** across all screens (headerShown: false) for minimal, clean UI
+- Dashboard starts directly with "الأقسام" section (no greeting or date display)
+- FloatingHomeButton component appears on all screens except Dashboard
+  - Circular button (56x56) positioned at bottom center
+  - Rose pink color (#e495b9) with white home icon
+  - Provides quick navigation back to Dashboard from any screen
+  - Respects safe area insets for proper placement
 
 **UI Components:**
 - Custom themed components (ThemedText, ThemedView) that adapt to light/dark modes
 - Reusable screen wrappers (ScreenScrollView, ScreenKeyboardAwareScrollView, ScreenFlatList) that handle safe area insets and keyboard behavior
 - Animated components using Reanimated 4.1.1 for smooth interactions (Button, Card with spring animations)
+- FloatingHomeButton: Circular floating action button for quick navigation to Dashboard (appears on all screens except Dashboard)
 - Platform-specific glass/blur effects (iOS uses BlurView in tab bar, Android uses solid colors)
 
 **Styling System:**
@@ -47,7 +53,6 @@ Preferred communication style: Simple, everyday language.
 **Localization:**
 - RTL layout enforced via `I18nManager.forceRTL(true)`
 - Arabic text throughout the UI
-- Dual calendar display (Hijri + Gregorian) on Dashboard
 
 ## Platform Support
 

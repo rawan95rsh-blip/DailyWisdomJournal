@@ -49,8 +49,8 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
   ];
 
   return (
-    <ScreenScrollView>
-      <View style={styles.avatarSection}>
+    <ScreenScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.avatarSection}>
         <View style={styles.avatarGrid}>
           {avatars.map((avatar, index) => (
             <Pressable
@@ -238,6 +238,9 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
 }
 
 const styles = StyleSheet.create({
+  scrollContent: {
+    paddingBottom: 80,
+  },
   avatarSection: {
     alignItems: "center",
     marginBottom: Spacing["3xl"],

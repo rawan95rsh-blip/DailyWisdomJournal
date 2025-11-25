@@ -55,25 +55,25 @@ export default function WorshipScreen() {
   const completedWorship = worship.filter((w) => w.completed).length;
 
   return (
-    <ScreenScrollView>
-      <View
-        style={[
-          styles.summaryCard,
-          {
-            backgroundColor: isDark
-              ? Colors.dark.primary + "20"
-              : Colors.light.primary + "20",
-            borderColor: isDark ? Colors.dark.primary : Colors.light.primary,
-          },
-        ]}
-      >
-        <ThemedText style={styles.summaryTitle}>
-          إنجاز اليوم
-        </ThemedText>
-        <ThemedText style={styles.summaryStats}>
-          {completedPrayers + completedWorship} من {prayers.length + worship.length}
-        </ThemedText>
-      </View>
+    <ScreenScrollView contentContainerStyle={styles.scrollContent}>
+        <View
+          style={[
+            styles.summaryCard,
+            {
+              backgroundColor: isDark
+                ? Colors.dark.primary + "20"
+                : Colors.light.primary + "20",
+              borderColor: isDark ? Colors.dark.primary : Colors.light.primary,
+            },
+          ]}
+        >
+          <ThemedText style={styles.summaryTitle}>
+            إنجاز اليوم
+          </ThemedText>
+          <ThemedText style={styles.summaryStats}>
+            {completedPrayers + completedWorship} من {prayers.length + worship.length}
+          </ThemedText>
+        </View>
 
       <ThemedText style={styles.sectionTitle}>الصلوات</ThemedText>
 
@@ -182,6 +182,9 @@ export default function WorshipScreen() {
 }
 
 const styles = StyleSheet.create({
+  scrollContent: {
+    paddingBottom: 80,
+  },
   summaryCard: {
     padding: Spacing.xl,
     borderRadius: BorderRadius.sm,

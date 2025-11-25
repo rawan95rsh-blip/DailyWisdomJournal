@@ -66,7 +66,7 @@ export default function NutritionScreen() {
 
   return (
     <>
-      <ScreenScrollView>
+      <ScreenScrollView contentContainerStyle={styles.scrollContent}>
         <View
           style={[
             styles.waterCard,
@@ -247,6 +247,9 @@ export default function NutritionScreen() {
 }
 
 const styles = StyleSheet.create({
+  scrollContent: {
+    paddingBottom: 80,
+  },
   waterCard: {
     padding: Spacing.xl,
     borderRadius: BorderRadius.sm,
