@@ -6,6 +6,10 @@ import WorshipScreen from "@/screens/WorshipScreen";
 import QuranScreen from "@/screens/QuranScreen";
 import NutritionScreen from "@/screens/NutritionScreen";
 import ProfileScreen from "@/screens/ProfileScreen";
+import ReadingScreen from "@/screens/ReadingScreen";
+import ExerciseScreen from "@/screens/ExerciseScreen";
+import LessonsScreen from "@/screens/LessonsScreen";
+import BudgetScreen from "@/screens/BudgetScreen";
 
 I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
@@ -16,6 +20,10 @@ export type MainStackParamList = {
   Quran: undefined;
   Nutrition: undefined;
   Profile: undefined;
+  Reading: undefined;
+  Exercise: undefined;
+  Lessons: undefined;
+  Budget: undefined;
 };
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
@@ -47,6 +55,22 @@ export default function MainStackNavigator() {
       <Stack.Screen
         name="Profile"
         component={ProfileScreen}
+      />
+      <Stack.Screen
+        name="Reading"
+        component={ReadingScreen}
+      />
+      <Stack.Screen
+        name="Exercise"
+        component={ExerciseScreen}
+      />
+      <Stack.Screen
+        name="Lessons"
+        component={LessonsScreen}
+      />
+      <Stack.Screen
+        name="Budget"
+        component={BudgetScreen}
       />
     </Stack.Navigator>
   );

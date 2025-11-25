@@ -1,304 +1,216 @@
 import React, { useState } from "react";
-import { StyleSheet, View, TextInput, Pressable } from "react-native";
+import { View, StyleSheet, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
-import { ScreenKeyboardAwareScrollView } from "@/components/ScreenKeyboardAwareScrollView";
 import { ThemedText } from "@/components/ThemedText";
-import { Button } from "@/components/Button";
-import { FloatingHomeButton } from "@/components/FloatingHomeButton";
+import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { useTheme } from "@/hooks/useTheme";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { FloatingHomeButton } from "@/components/FloatingHomeButton";
+import * as Haptics from "expo-haptics";
 
-interface MemorizedSection {
-  id: string;
-  surah: string;
-  pages: string;
-  date: string;
-  revision: number;
-}
+type QuranPage = {
+  page: number;
+  firstWords: string;
+  memorized: boolean;
+};
+
+const quranPages: QuranPage[] = [
+  { page: 1, firstWords: "بسم الله", memorized: true },
+  { page: 2, firstWords: "الذين يؤمنون", memorized: true },
+  { page: 3, firstWords: "تلك الرسل", memorized: true },
+  { page: 4, firstWords: "يا أيها", memorized: true },
+  { page: 5, firstWords: "والمحصنات من", memorized: true },
+  { page: 6, firstWords: "يا أهل", memorized: true },
+  { page: 7, firstWords: "لتجدن أشد", memorized: false },
+  { page: 8, firstWords: "وإذا سمعوا", memorized: false },
+  { page: 9, firstWords: "يا أيها", memorized: false },
+  { page: 10, firstWords: "واتل عليهم", memorized: false },
+  { page: 11, firstWords: "ولو أنهم", memorized: false },
+  { page: 12, firstWords: "وكتبنا عليهم", memorized: false },
+  { page: 13, firstWords: "أولئك الذين", memorized: false },
+  { page: 14, firstWords: "الحمد لله", memorized: false },
+  { page: 15, firstWords: "وهو الذي", memorized: false },
+  { page: 16, firstWords: "إن الله", memorized: false },
+  { page: 17, firstWords: "وما قدروا", memorized: false },
+  { page: 18, firstWords: "وهذا كتاب", memorized: false },
+  { page: 19, firstWords: "وتمت كلمت", memorized: false },
+  { page: 20, firstWords: "قال الملأ", memorized: false },
+];
 
 export default function QuranScreen() {
   const { theme, isDark } = useTheme();
+  const [pages, setPages] = useState<QuranPage[]>(quranPages);
 
-  const [memorized, setMemorized] = useState<MemorizedSection[]>([
-    { id: "1", surah: "سورة البقرة", pages: "٢٨٠-٢٨٥", date: "٢٣ نوفمبر", revision: 2 },
-    { id: "2", surah: "سورة البقرة", pages: "٢٧٥-٢٧٩", date: "٢٠ نوفمبر", revision: 3 },
-    { id: "3", surah: "سورة البقرة", pages: "٢٧٠-٢٧٤", date: "١٧ نوفمبر", revision: 4 },
-  ]);
-
-  const [surah, setSurah] = useState("");
-  const [pages, setPages] = useState("");
-
-  const totalPages = 604;
-  const memorizedPages = 15;
-  const progress = (memorizedPages / totalPages) * 100;
-
-  const handleAdd = () => {
-    if (surah && pages) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      const newSection: MemorizedSection = {
-        id: Date.now().toString(),
-        surah,
-        pages,
-        date: "اليوم",
-        revision: 0,
-      };
-      setMemorized([newSection, ...memorized]);
-      setSurah("");
-      setPages("");
-    }
+  const toggleMemorized = (pageNum: number) => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setPages(pages.map(p => 
+      p.page === pageNum ? { ...p, memorized: !p.memorized } : p
+    ));
   };
 
-  const deleteSection = (id: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setMemorized(memorized.filter((item) => item.id !== id));
-  };
+  const memorizedCount = pages.filter(p => p.memorized).length;
+  const progress = (memorizedCount / pages.length) * 100;
 
   return (
     <>
-      <ScreenKeyboardAwareScrollView contentContainerStyle={styles.scrollContent}>
-        <View
-          style={[
-            styles.progressCard,
-            {
-              backgroundColor: isDark
-                ? Colors.dark.primary + "20"
-                : Colors.light.primary + "20",
-              borderColor: isDark ? Colors.dark.primary : Colors.light.primary,
-            },
-          ]}
-        >
-        <View style={styles.progressHeader}>
-          <ThemedText style={styles.progressTitle}>التقدم الكلي</ThemedText>
-          <ThemedText style={styles.progressPercentage}>
-            {progress.toFixed(1)}%
-          </ThemedText>
-        </View>
-        <View
-          style={[
-            styles.progressBarContainer,
-            { backgroundColor: theme.border },
-          ]}
-        >
-          <View
-            style={[
-              styles.progressBarFill,
-              {
-                width: `${progress}%`,
-                backgroundColor: isDark
-                  ? Colors.dark.primary
-                  : Colors.light.primary,
-              },
-            ]}
-          />
-        </View>
-        <ThemedText style={styles.progressStats}>
-          {memorizedPages} من {totalPages} صفحة
-        </ThemedText>
-      </View>
-
-      <ThemedText style={styles.sectionTitle}>إضافة حفظ جديد</ThemedText>
-
-      <View style={styles.form}>
-        <View style={styles.fieldContainer}>
-          <ThemedText style={styles.label}>اسم السورة</ThemedText>
-          <TextInput
-            style={[
-              styles.input,
-              {
-                backgroundColor: theme.backgroundDefault,
-                color: theme.text,
-                borderColor: theme.border,
-              },
-            ]}
-            value={surah}
-            onChangeText={setSurah}
-            placeholder="مثال: سورة البقرة"
-            placeholderTextColor={theme.textSecondary}
-          />
-        </View>
-
-        <View style={styles.fieldContainer}>
-          <ThemedText style={styles.label}>الصفحات</ThemedText>
-          <TextInput
-            style={[
-              styles.input,
-              {
-                backgroundColor: theme.backgroundDefault,
-                color: theme.text,
-                borderColor: theme.border,
-              },
-            ]}
-            value={pages}
-            onChangeText={setPages}
-            placeholder="مثال: ٢٨٥-٢٩٠"
-            placeholderTextColor={theme.textSecondary}
-          />
-        </View>
-
-        <Button onPress={handleAdd}>إضافة</Button>
-      </View>
-
-      <ThemedText style={[styles.sectionTitle, styles.sectionTitleSpaced]}>
-        المحفوظات ({memorized.length})
-      </ThemedText>
-
-      {memorized.map((item) => (
-        <View
-          key={item.id}
-          style={[
-            styles.memorizedItem,
-            {
-              backgroundColor: theme.backgroundDefault,
-              borderColor: theme.border,
-            },
-          ]}
-        >
-          <View style={styles.memorizedContent}>
-            <ThemedText style={styles.memorizedSurah}>
-              {item.surah}
-            </ThemedText>
-            <ThemedText style={styles.memorizedPages}>
-              صفحات: {item.pages}
-            </ThemedText>
-            <View style={styles.memorizedMeta}>
-              <ThemedText style={styles.memorizedDate}>{item.date}</ThemedText>
-              <View style={styles.revisionBadge}>
-                <Feather
-                  name="rotate-cw"
-                  size={12}
-                  color={theme.textSecondary}
-                />
-                <ThemedText style={styles.revisionText}>
-                  {item.revision} مراجعة
-                </ThemedText>
-              </View>
+      <ScreenScrollView showsVerticalScrollIndicator={false}>
+        <ThemedText style={styles.title}>حفظ القرآن</ThemedText>
+        
+        <View style={[styles.summaryCard, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }]}>
+          <View style={styles.summaryContent}>
+            <View style={styles.summaryTextContainer}>
+              <ThemedText style={styles.summaryTitle}>التقدم في الحفظ</ThemedText>
+              <ThemedText style={[styles.summarySubtitle, { color: theme.textSecondary }]}>
+                {memorizedCount} من {pages.length} وجه
+              </ThemedText>
+            </View>
+            <View style={[styles.progressCircle, { borderColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
+              <ThemedText style={[styles.progressPercent, { color: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
+                {Math.round(progress)}%
+              </ThemedText>
             </View>
           </View>
-          <Pressable
-            style={({ pressed }) => [
-              styles.deleteButton,
-              { opacity: pressed ? 0.5 : 1 },
-            ]}
-            onPress={() => deleteSection(item.id)}
-          >
-            <Feather name="trash-2" size={18} color={theme.textSecondary} />
-          </Pressable>
+          <View style={[styles.progressContainer, { backgroundColor: theme.backgroundTertiary }]}>
+            <View 
+              style={[
+                styles.progressBar, 
+                { 
+                  width: `${progress}%`,
+                  backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark,
+                }
+              ]} 
+            />
+          </View>
         </View>
-      ))}
-      </ScreenKeyboardAwareScrollView>
+
+        <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          رؤوس الأوجه المحفوظة
+        </ThemedText>
+
+        <View style={styles.pagesGrid}>
+          {pages.map((item) => (
+            <Pressable
+              key={item.page}
+              style={[
+                styles.pageCard,
+                {
+                  backgroundColor: item.memorized 
+                    ? (isDark ? Colors.dark.primaryDark : Colors.light.primaryLight)
+                    : theme.backgroundSecondary,
+                  borderColor: item.memorized 
+                    ? (isDark ? Colors.dark.primary : Colors.light.primaryDark)
+                    : theme.border,
+                },
+              ]}
+              onPress={() => toggleMemorized(item.page)}
+            >
+              <ThemedText style={[styles.pageNumber, { color: theme.textSecondary }]}>
+                ص {item.page}
+              </ThemedText>
+              <ThemedText style={styles.firstWords} numberOfLines={1}>
+                {item.firstWords}
+              </ThemedText>
+              {item.memorized ? (
+                <View style={[styles.checkIcon, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
+                  <Feather name="check" size={12} color="#FFFFFF" />
+                </View>
+              ) : null}
+            </Pressable>
+          ))}
+        </View>
+      </ScreenScrollView>
       <FloatingHomeButton />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollContent: {
-    paddingBottom: 80,
+  title: {
+    fontSize: Typography.h2.fontSize,
+    fontWeight: Typography.h2.fontWeight,
+    marginBottom: Spacing.xl,
+    textAlign: "center",
   },
-  progressCard: {
-    padding: Spacing.xl,
-    borderRadius: BorderRadius.sm,
+  summaryCard: {
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.md,
     borderWidth: 1,
-    marginBottom: Spacing["3xl"],
+    marginBottom: Spacing.xl,
   },
-  progressHeader: {
+  summaryContent: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.lg,
   },
-  progressTitle: {
+  summaryTextContainer: {
+    flex: 1,
+  },
+  summaryTitle: {
     fontSize: Typography.h4.fontSize,
     fontWeight: Typography.h4.fontWeight,
+    marginBottom: Spacing.xs,
   },
-  progressPercentage: {
-    fontSize: Typography.h3.fontSize,
-    fontWeight: Typography.h3.fontWeight,
+  summarySubtitle: {
+    fontSize: Typography.body.fontSize,
   },
-  progressBarContainer: {
+  progressCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    borderWidth: 3,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  progressPercent: {
+    fontSize: Typography.body.fontSize,
+    fontWeight: "700",
+  },
+  progressContainer: {
     height: 10,
     borderRadius: BorderRadius.full,
     overflow: "hidden",
-    marginBottom: Spacing.md,
   },
-  progressBarFill: {
+  progressBar: {
     height: "100%",
     borderRadius: BorderRadius.full,
   },
-  progressStats: {
-    fontSize: Typography.small.fontSize,
-    opacity: 0.7,
-    textAlign: "center",
-  },
   sectionTitle: {
-    fontSize: Typography.h4.fontSize,
-    fontWeight: Typography.h4.fontWeight,
-    marginBottom: Spacing.lg,
-  },
-  sectionTitleSpaced: {
-    marginTop: Spacing["3xl"],
-  },
-  form: {
-    marginBottom: Spacing["3xl"],
-  },
-  fieldContainer: {
-    marginBottom: Spacing.lg,
-  },
-  label: {
-    fontSize: Typography.small.fontSize,
-    fontWeight: "600",
-    marginBottom: Spacing.sm,
-    opacity: 0.8,
-  },
-  input: {
-    height: Spacing.inputHeight,
-    borderWidth: 1,
-    borderRadius: BorderRadius.sm,
-    paddingHorizontal: Spacing.lg,
     fontSize: Typography.body.fontSize,
-    textAlign: "right",
-  },
-  memorizedItem: {
-    flexDirection: "row",
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
-    borderWidth: 1,
+    fontWeight: "600",
     marginBottom: Spacing.md,
   },
-  memorizedContent: {
-    flex: 1,
+  pagesGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: Spacing.sm,
   },
-  memorizedSurah: {
-    fontSize: Typography.body.fontSize,
-    fontWeight: "600",
+  pageCard: {
+    width: "30%",
+    padding: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 1,
+    alignItems: "center",
+    position: "relative",
+  },
+  pageNumber: {
+    fontSize: Typography.small.fontSize,
     marginBottom: Spacing.xs,
   },
-  memorizedPages: {
+  firstWords: {
     fontSize: Typography.small.fontSize,
-    opacity: 0.7,
-    marginBottom: Spacing.sm,
+    fontWeight: "600",
+    textAlign: "center",
   },
-  memorizedMeta: {
-    flexDirection: "row",
+  checkIcon: {
+    position: "absolute",
+    top: -6,
+    left: -6,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     alignItems: "center",
-    gap: Spacing.md,
-  },
-  memorizedDate: {
-    fontSize: Typography.small.fontSize,
-    opacity: 0.6,
-  },
-  revisionBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.xs,
-  },
-  revisionText: {
-    fontSize: Typography.small.fontSize,
-    opacity: 0.6,
-  },
-  deleteButton: {
-    padding: Spacing.sm,
     justifyContent: "center",
   },
 });

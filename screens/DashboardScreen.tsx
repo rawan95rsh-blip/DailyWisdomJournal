@@ -18,32 +18,40 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
 
   const menuItems = [
     {
-      id: "worship",
-      title: "العبادات",
-      icon: "star",
-      screen: "Worship" as keyof MainStackParamList,
-      color: Colors.light.primary,
-    },
-    {
       id: "quran",
       title: "القرآن",
       icon: "book",
       screen: "Quran" as keyof MainStackParamList,
-      color: Colors.light.primary,
+    },
+    {
+      id: "reading",
+      title: "القراءة",
+      icon: "book-open",
+      screen: "Reading" as keyof MainStackParamList,
+    },
+    {
+      id: "exercise",
+      title: "التمارين",
+      icon: "activity",
+      screen: "Exercise" as keyof MainStackParamList,
     },
     {
       id: "nutrition",
       title: "التغذية",
       icon: "coffee",
       screen: "Nutrition" as keyof MainStackParamList,
-      color: Colors.light.primary,
     },
     {
-      id: "profile",
-      title: "الملف الشخصي",
-      icon: "user",
-      screen: "Profile" as keyof MainStackParamList,
-      color: Colors.light.primary,
+      id: "lessons",
+      title: "الدروس",
+      icon: "headphones",
+      screen: "Lessons" as keyof MainStackParamList,
+    },
+    {
+      id: "budget",
+      title: "الميزانية",
+      icon: "dollar-sign",
+      screen: "Budget" as keyof MainStackParamList,
     },
   ];
 
@@ -54,132 +62,72 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
 
   return (
     <ScreenScrollView showsVerticalScrollIndicator={false}>
-        <ThemedText style={styles.sectionTitle}>الأقسام</ThemedText>
+      <ThemedText style={styles.appTitle}>بركة</ThemedText>
+      <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+        نظّم يومك بإتقان
+      </ThemedText>
 
-        <View style={styles.menuGrid}>
-          {menuItems.map((item) => (
-            <Pressable
-              key={item.id}
-              style={({ pressed }) => [
-                styles.menuCard,
-                {
-                  backgroundColor: theme.backgroundSecondary,
-                  borderColor: theme.primary,
-                  opacity: pressed ? 0.7 : 1,
-                },
-              ]}
-              onPress={() => handleNavigate(item.screen)}
-            >
-              <View
-                style={[
-                  styles.menuIconContainer,
-                  {
-                    backgroundColor: item.color + "20",
-                  },
-                ]}
-              >
-                <Feather name={item.icon as any} size={28} color={item.color} />
-              </View>
-              <ThemedText style={styles.menuTitle}>{item.title}</ThemedText>
-            </Pressable>
-          ))}
-        </View>
-
-        <ThemedText style={styles.sectionTitle}>النشاطات الأخيرة</ThemedText>
-
-        <View
-          style={[
-            styles.activityCard,
-            {
-              backgroundColor: theme.backgroundDefault,
-              borderColor: theme.border,
-            },
-          ]}
-        >
-          <View style={styles.activityRow}>
+      <View style={styles.menuGrid}>
+        {menuItems.map((item) => (
+          <Pressable
+            key={item.id}
+            style={({ pressed }) => [
+              styles.menuCard,
+              {
+                backgroundColor: theme.backgroundSecondary,
+                borderColor: theme.primary,
+                opacity: pressed ? 0.7 : 1,
+              },
+            ]}
+            onPress={() => handleNavigate(item.screen)}
+          >
             <View
               style={[
-                styles.activityIcon,
+                styles.menuIconContainer,
                 {
-                  backgroundColor: isDark
-                    ? Colors.dark.success + "20"
-                    : Colors.light.success + "20",
+                  backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryLight,
                 },
               ]}
             >
-              <Feather
-                name="check"
-                size={16}
-                color={isDark ? Colors.dark.success : Colors.light.success}
+              <Feather 
+                name={item.icon as any} 
+                size={28} 
+                color={isDark ? Colors.dark.primary : Colors.light.primaryDark} 
               />
             </View>
-            <View style={styles.activityContent}>
-              <ThemedText style={styles.activityTitle}>
-                صلاة الفجر
-              </ThemedText>
-              <ThemedText style={styles.activityTime}>منذ ٣ ساعات</ThemedText>
-            </View>
-          </View>
+            <ThemedText style={styles.menuTitle}>{item.title}</ThemedText>
+          </Pressable>
+        ))}
+      </View>
 
-          <View style={styles.activityRow}>
-            <View
-              style={[
-                styles.activityIcon,
-                {
-                  backgroundColor: isDark
-                    ? Colors.dark.success + "20"
-                    : Colors.light.success + "20",
-                },
-              ]}
-            >
-              <Feather
-                name="check"
-                size={16}
-                color={isDark ? Colors.dark.success : Colors.light.success}
-              />
-            </View>
-            <View style={styles.activityContent}>
-              <ThemedText style={styles.activityTitle}>
-                حفظ صفحة ٢٨٥
-              </ThemedText>
-              <ThemedText style={styles.activityTime}>منذ ساعتين</ThemedText>
-            </View>
-          </View>
-
-          <View style={styles.activityRow}>
-            <View
-              style={[
-                styles.activityIcon,
-                {
-                  backgroundColor: isDark
-                    ? Colors.dark.success + "20"
-                    : Colors.light.success + "20",
-                },
-              ]}
-            >
-              <Feather
-                name="check"
-                size={16}
-                color={isDark ? Colors.dark.success : Colors.light.success}
-              />
-            </View>
-            <View style={styles.activityContent}>
-              <ThemedText style={styles.activityTitle}>
-                تمرين صباحي
-              </ThemedText>
-              <ThemedText style={styles.activityTime}>منذ ساعة</ThemedText>
-            </View>
-          </View>
-        </View>
+      <Pressable
+        style={({ pressed }) => [
+          styles.profileButton,
+          {
+            backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryDark,
+            opacity: pressed ? 0.8 : 1,
+          },
+        ]}
+        onPress={() => handleNavigate("Profile")}
+      >
+        <Feather name="user" size={20} color="#FFFFFF" />
+        <ThemedText style={styles.profileButtonText}>الملف الشخصي</ThemedText>
+      </Pressable>
     </ScreenScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  sectionTitle: {
-    fontSize: Typography.h4.fontSize,
-    fontWeight: Typography.h4.fontWeight,
-    marginBottom: Spacing.lg,
+  appTitle: {
+    fontSize: 36,
+    fontWeight: "700",
+    textAlign: "center",
+    marginBottom: Spacing.xs,
+  },
+  subtitle: {
+    fontSize: Typography.body.fontSize,
+    textAlign: "center",
+    marginBottom: Spacing["3xl"],
   },
   menuGrid: {
     flexDirection: "row",
@@ -192,7 +140,7 @@ const styles = StyleSheet.create({
     width: "45%",
     padding: Spacing.xl,
     borderRadius: BorderRadius.md,
-    borderWidth: 1,
+    borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -209,35 +157,18 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     textAlign: "center",
   },
-  activityCard: {
-    borderRadius: BorderRadius.sm,
-    borderWidth: 1,
-    padding: Spacing.lg,
-    marginBottom: Spacing.xl,
-  },
-  activityRow: {
+  profileButton: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: Spacing.lg,
-  },
-  activityIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: BorderRadius.full,
-    alignItems: "center",
     justifyContent: "center",
-    marginLeft: Spacing.md,
+    paddingVertical: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
+    borderRadius: BorderRadius.md,
+    gap: Spacing.sm,
   },
-  activityContent: {
-    flex: 1,
-  },
-  activityTitle: {
+  profileButtonText: {
     fontSize: Typography.body.fontSize,
-    fontWeight: "500",
-    marginBottom: Spacing.xs,
-  },
-  activityTime: {
-    fontSize: Typography.small.fontSize,
-    opacity: 0.6,
+    fontWeight: "600",
+    color: "#FFFFFF",
   },
 });
