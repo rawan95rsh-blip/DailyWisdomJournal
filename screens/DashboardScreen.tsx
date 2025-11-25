@@ -1,10 +1,10 @@
 import React from "react";
-import { View, StyleSheet, Pressable, ScrollView } from "react-native";
+import { View, StyleSheet, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "@/navigation/MainStackNavigator";
 import { ThemedText } from "@/components/ThemedText";
+import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { useTheme } from "@/hooks/useTheme";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
 import * as Haptics from "expo-haptics";
@@ -15,9 +15,6 @@ type DashboardScreenProps = {
 
 export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   const { theme, isDark } = useTheme();
-  const insets = useSafeAreaInsets();
-
-  const headerHeight = 90;
 
   const menuItems = [
     {
@@ -56,17 +53,8 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   };
 
   return (
-    <View style={styles.container}>
-      <View
-        style={[
-          styles.header,
-          {
-            paddingTop: insets.top + Spacing.lg,
-            backgroundColor: theme.backgroundRoot,
-          },
-        ]}
-      >
-        <View style={styles.headerContent}>
+    <ScreenScrollView showsVerticalScrollIndicator={false}>
+        <View style={styles.greetingSection}>
           <View>
             <ThemedText style={styles.greeting}>السلام عليكم</ThemedText>
             <ThemedText style={styles.date}>
@@ -78,23 +66,15 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
               styles.settingsButton,
               { opacity: pressed ? 0.7 : 1 },
             ]}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              navigation.navigate("Profile");
+            }}
           >
             <Feather name="settings" size={24} color={theme.text} />
           </Pressable>
         </View>
-      </View>
 
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={[
-          styles.content,
-          {
-            paddingTop: headerHeight + Spacing.xl,
-            paddingBottom: insets.bottom + Spacing["3xl"],
-          },
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
         <ThemedText style={styles.sectionTitle}>الأقسام</ThemedText>
 
         <View style={styles.menuGrid}>
@@ -212,28 +192,16 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
             </View>
           </View>
         </View>
-      </ScrollView>
-    </View>
+    </ScreenScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 10,
-    paddingHorizontal: Spacing.xl,
-    paddingBottom: Spacing.lg,
-  },
-  headerContent: {
+  greetingSection: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
+    marginBottom: Spacing["2xl"],
   },
   greeting: {
     fontSize: Typography.h3.fontSize,
@@ -246,12 +214,6 @@ const styles = StyleSheet.create({
   },
   settingsButton: {
     padding: Spacing.sm,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  content: {
-    paddingHorizontal: Spacing.xl,
   },
   sectionTitle: {
     fontSize: Typography.h4.fontSize,

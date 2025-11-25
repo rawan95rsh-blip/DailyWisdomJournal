@@ -43,8 +43,7 @@ export default function MainStackNavigator() {
         name="Dashboard"
         component={DashboardScreen}
         options={{
-          headerTransparent: true,
-          headerTitle: "",
+          title: "بركة",
         }}
       />
       <Stack.Screen
