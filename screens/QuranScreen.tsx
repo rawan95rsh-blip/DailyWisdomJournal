@@ -5,6 +5,7 @@ import * as Haptics from "expo-haptics";
 import { ScreenKeyboardAwareScrollView } from "@/components/ScreenKeyboardAwareScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { Button } from "@/components/Button";
+import { FloatingHomeButton } from "@/components/FloatingHomeButton";
 import { useTheme } from "@/hooks/useTheme";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
 
@@ -54,7 +55,8 @@ export default function QuranScreen() {
   };
 
   return (
-    <ScreenKeyboardAwareScrollView contentContainerStyle={styles.scrollContent}>
+    <>
+      <ScreenKeyboardAwareScrollView contentContainerStyle={styles.scrollContent}>
         <View
           style={[
             styles.progressCard,
@@ -184,7 +186,9 @@ export default function QuranScreen() {
           </Pressable>
         </View>
       ))}
-    </ScreenKeyboardAwareScrollView>
+      </ScreenKeyboardAwareScrollView>
+      <FloatingHomeButton />
+    </>
   );
 }
 

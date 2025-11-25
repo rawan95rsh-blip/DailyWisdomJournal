@@ -1,15 +1,11 @@
-import React, { useState } from "react";
-import { View, StyleSheet } from "react-native";
+import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { I18nManager } from "react-native";
-import { useNavigationState } from "@react-navigation/native";
 import DashboardScreen from "@/screens/DashboardScreen";
 import WorshipScreen from "@/screens/WorshipScreen";
 import QuranScreen from "@/screens/QuranScreen";
 import NutritionScreen from "@/screens/NutritionScreen";
 import ProfileScreen from "@/screens/ProfileScreen";
-import { FloatingHomeButton } from "@/components/FloatingHomeButton";
-import { useTheme } from "@/hooks/useTheme";
 
 I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
@@ -24,7 +20,7 @@ export type MainStackParamList = {
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
 
-function NavigatorContent() {
+export default function MainStackNavigator() {
   return (
     <Stack.Navigator
       initialRouteName="Dashboard"
@@ -55,32 +51,3 @@ function NavigatorContent() {
     </Stack.Navigator>
   );
 }
-
-function FloatingHomeButtonWrapper() {
-  const currentRouteName = useNavigationState(
-    (state) => state?.routes[state.index]?.name
-  );
-  
-  const isDashboard = currentRouteName === "Dashboard";
-  
-  if (isDashboard) {
-    return null;
-  }
-  
-  return <FloatingHomeButton />;
-}
-
-export default function MainStackNavigator() {
-  return (
-    <View style={styles.container}>
-      <NavigatorContent />
-      <FloatingHomeButtonWrapper />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});

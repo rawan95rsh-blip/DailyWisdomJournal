@@ -4,6 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ThemedText } from "@/components/ThemedText";
+import { FloatingHomeButton } from "@/components/FloatingHomeButton";
 import { useTheme } from "@/hooks/useTheme";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
 
@@ -55,7 +56,8 @@ export default function WorshipScreen() {
   const completedWorship = worship.filter((w) => w.completed).length;
 
   return (
-    <ScreenScrollView contentContainerStyle={styles.scrollContent}>
+    <>
+      <ScreenScrollView contentContainerStyle={styles.scrollContent}>
         <View
           style={[
             styles.summaryCard,
@@ -177,7 +179,9 @@ export default function WorshipScreen() {
           </View>
         </Pressable>
       ))}
-    </ScreenScrollView>
+      </ScreenScrollView>
+      <FloatingHomeButton />
+    </>
   );
 }
 

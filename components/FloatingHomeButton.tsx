@@ -1,12 +1,12 @@
 import React from "react";
-import { StyleSheet, Pressable } from "react-native";
+import { StyleSheet, Pressable, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/hooks/useTheme";
-import { Colors, Spacing, BorderRadius } from "@/constants/theme";
+import { Colors, Spacing } from "@/constants/theme";
 import type { MainStackParamList } from "@/navigation/MainStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<MainStackParamList>;
@@ -21,31 +21,56 @@ export function FloatingHomeButton() {
     navigation.navigate("Dashboard");
   };
 
+  const buttonColor = isDark ? Colors.dark.primary : Colors.light.primary;
+  
   return (
-    <Pressable
-      style={({ pressed }) => [
-        styles.floatingButton,
-        {
-          bottom: insets.bottom + Spacing.xl,
-          backgroundColor: isDark ? Colors.dark.primary : Colors.light.primary,
-          opacity: pressed ? 0.8 : 1,
-        },
-      ]}
-      onPress={handlePress}
+    <View 
+      style={styles.overlay}
+      pointerEvents="box-none"
     >
-      <Feather name="home" size={24} color="#FFFFFF" />
-    </Pressable>
+      <View
+        style={[
+          styles.buttonWrapper,
+          {
+            bottom: insets.bottom + Spacing.xl,
+          },
+        ]}
+      >
+        <Pressable
+          style={({ pressed }) => [
+            styles.floatingButton,
+            {
+              backgroundColor: buttonColor,
+              opacity: pressed ? 0.8 : 1,
+            },
+          ]}
+          onPress={handlePress}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          accessibilityRole="button"
+          accessibilityLabel="الصفحة الرئيسية"
+        >
+          <Feather name="home" size={24} color="#FFFFFF" />
+        </Pressable>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  floatingButton: {
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    pointerEvents: "box-none",
+    zIndex: 1000,
+  },
+  buttonWrapper: {
     position: "absolute",
     alignSelf: "center",
     width: 56,
     height: 56,
-    minWidth: 56,
-    minHeight: 56,
+  },
+  floatingButton: {
+    width: "100%",
+    height: "100%",
     borderRadius: 28,
     alignItems: "center",
     justifyContent: "center",
@@ -57,6 +82,5 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 8,
-    zIndex: 999,
   },
 });

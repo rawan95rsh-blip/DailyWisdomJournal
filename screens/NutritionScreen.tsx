@@ -6,6 +6,7 @@ import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { Button } from "@/components/Button";
+import { FloatingHomeButton } from "@/components/FloatingHomeButton";
 import { useTheme } from "@/hooks/useTheme";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
 
@@ -175,6 +176,8 @@ export default function NutritionScreen() {
           </View>
         ))}
       </ScreenScrollView>
+      
+      <FloatingHomeButton />
 
       <Modal
         visible={showAddModal}

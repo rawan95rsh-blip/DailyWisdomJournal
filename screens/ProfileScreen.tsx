@@ -5,6 +5,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import * as Haptics from "expo-haptics";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ThemedText } from "@/components/ThemedText";
+import { FloatingHomeButton } from "@/components/FloatingHomeButton";
 import { useTheme } from "@/hooks/useTheme";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
 import type { ProfileStackParamList } from "@/navigation/ProfileStackNavigator";
@@ -49,7 +50,8 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
   ];
 
   return (
-    <ScreenScrollView contentContainerStyle={styles.scrollContent}>
+    <>
+      <ScreenScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.avatarSection}>
         <View style={styles.avatarGrid}>
           {avatars.map((avatar, index) => (
@@ -233,7 +235,9 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
           </ThemedText>
         </Pressable>
       </View>
-    </ScreenScrollView>
+      </ScreenScrollView>
+      <FloatingHomeButton />
+    </>
   );
 }
 
