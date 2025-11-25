@@ -22,28 +22,28 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
       title: "العبادات",
       icon: "star",
       screen: "Worship" as keyof MainStackParamList,
-      color: "#2A9D8F",
+      color: Colors.light.primary,
     },
     {
       id: "quran",
       title: "القرآن",
       icon: "book",
       screen: "Quran" as keyof MainStackParamList,
-      color: "#E76F51",
+      color: Colors.light.primary,
     },
     {
       id: "nutrition",
       title: "التغذية",
       icon: "coffee",
       screen: "Nutrition" as keyof MainStackParamList,
-      color: "#F4A261",
+      color: Colors.light.primary,
     },
     {
       id: "profile",
       title: "الملف الشخصي",
       icon: "user",
       screen: "Profile" as keyof MainStackParamList,
-      color: "#264653",
+      color: Colors.light.primary,
     },
   ];
 
@@ -184,12 +184,12 @@ const styles = StyleSheet.create({
   menuGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    marginHorizontal: -Spacing.sm,
+    justifyContent: "center",
+    gap: Spacing.md,
     marginBottom: Spacing["3xl"],
   },
   menuCard: {
-    width: "47%",
-    margin: Spacing.sm,
+    width: "45%",
     padding: Spacing.xl,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
