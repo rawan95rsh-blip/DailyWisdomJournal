@@ -68,7 +68,7 @@ function MenuCard({ item, index, theme, isDark, onPress }: MenuCardProps) {
       style={[
         styles.menuCard,
         {
-          backgroundColor: theme.backgroundSecondary,
+          backgroundColor: isDark ? Colors.dark.primaryLight : Colors.light.primaryLight,
           borderColor: theme.primary,
         },
         animatedStyle,
