@@ -234,9 +234,8 @@ function MealCard({ meal, index, theme, onDelete }: MealCardProps) {
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    justifyContent: "flex-start",
-    paddingTop: Spacing["4xl"],
-    paddingBottom: Spacing.xl,
+    justifyContent: "center",
+    paddingVertical: Spacing.xl,
   },
   title: {
     fontSize: Typography.h2.fontSize,
