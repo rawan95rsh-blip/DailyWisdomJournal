@@ -102,7 +102,10 @@ export default function ExerciseScreen() {
 
   return (
     <>
-      <ScreenScrollView showsVerticalScrollIndicator={false}>
+      <ScreenScrollView 
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.container}
+      >
         <View style={styles.header}>
           <ThemedText style={styles.title}>التمارين اليومية</ThemedText>
           <Pressable
@@ -288,6 +291,11 @@ function ExerciseCard({ item, index, theme, isDark, onToggle }: ExerciseCardProp
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flexGrow: 1,
+    justifyContent: "center",
+    paddingVertical: Spacing.xl,
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",
