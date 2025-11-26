@@ -63,6 +63,18 @@ function MenuCard({ item, index, theme, isDark, onPress }: MenuCardProps) {
     scale.value = withSpring(1, { damping: 15 });
   };
 
+  const iconColors = [
+    { bg: "#E8D5E0", icon: "#8B4B6E" },
+    { bg: "#D5E0E8", icon: "#4B6E8B" },
+    { bg: "#E0E8D5", icon: "#6E8B4B" },
+    { bg: "#E8E0D5", icon: "#8B6E4B" },
+    { bg: "#D5E8E0", icon: "#4B8B6E" },
+    { bg: "#E0D5E8", icon: "#6E4B8B" },
+    { bg: "#E8D5D5", icon: "#8B4B4B" },
+  ];
+
+  const colorSet = iconColors[index % iconColors.length];
+
   return (
     <AnimatedPressable
       style={[styles.menuItem, animatedStyle]}
@@ -70,21 +82,33 @@ function MenuCard({ item, index, theme, isDark, onPress }: MenuCardProps) {
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
     >
-      <View
-        style={[
-          styles.menuIconContainer,
-          {
-            backgroundColor: isDark ? Colors.dark.primaryLight : Colors.light.primaryLight,
-          },
-        ]}
-      >
-        <Feather
-          name={item.icon as any}
-          size={28}
-          color={isDark ? Colors.dark.primary : Colors.light.primaryDark}
-        />
+      <View style={styles.iconWrapper}>
+        <View
+          style={[
+            styles.menuIconContainer,
+            {
+              backgroundColor: isDark ? colorSet.bg + "40" : colorSet.bg,
+            },
+          ]}
+        >
+          <View
+            style={[
+              styles.innerIconCircle,
+              {
+                backgroundColor: isDark ? colorSet.bg + "60" : colorSet.bg + "80",
+              },
+            ]}
+          >
+            <Feather
+              name={item.icon as any}
+              size={26}
+              color={isDark ? Colors.dark.text : colorSet.icon}
+            />
+          </View>
+        </View>
+        <View style={[styles.iconGlow, { backgroundColor: colorSet.bg }]} />
       </View>
-      <ThemedText style={[styles.menuTitle, { color: theme.textSecondary }]}>{item.title}</ThemedText>
+      <ThemedText style={styles.menuTitle}>{item.title}</ThemedText>
     </AnimatedPressable>
   );
 }
@@ -173,22 +197,46 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     justifyContent: "center",
     alignItems: "center",
-    gap: Spacing.xl,
-    paddingHorizontal: Spacing.xl,
+    gap: Spacing["2xl"],
+    paddingHorizontal: Spacing.lg,
   },
   menuItem: {
     alignItems: "center",
-    gap: Spacing.sm,
+    gap: Spacing.md,
+    width: 90,
   },
-  menuIconContainer: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+  iconWrapper: {
+    position: "relative",
     alignItems: "center",
     justifyContent: "center",
   },
+  menuIconContainer: {
+    width: 72,
+    height: 72,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  innerIconCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconGlow: {
+    position: "absolute",
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    opacity: 0.3,
+    top: 10,
+    zIndex: 1,
+  },
   menuTitle: {
     fontSize: Typography.small.fontSize,
-    fontWeight: "500",
+    fontWeight: "600",
+    textAlign: "center",
   },
 });
