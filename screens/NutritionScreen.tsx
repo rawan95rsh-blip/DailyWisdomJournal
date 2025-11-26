@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { StyleSheet, View, Pressable, TextInput, Modal } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -9,6 +9,14 @@ import { Button } from "@/components/Button";
 import { FloatingHomeButton } from "@/components/FloatingHomeButton";
 import { useTheme } from "@/hooks/useTheme";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  withDelay,
+  interpolate,
+  Extrapolation,
+} from "react-native-reanimated";
 
 interface Meal {
   id: string;
@@ -25,22 +33,9 @@ export default function NutritionScreen() {
     { id: "2", type: "الغداء", description: "دجاج مشوي مع الأرز والخضار", time: "١:٠٠" },
   ]);
 
-  const [waterGlasses, setWaterGlasses] = useState(5);
   const [showAddModal, setShowAddModal] = useState(false);
   const [mealType, setMealType] = useState("");
   const [mealDescription, setMealDescription] = useState("");
-
-  const addWater = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setWaterGlasses((prev) => prev + 1);
-  };
-
-  const removeWater = () => {
-    if (waterGlasses > 0) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      setWaterGlasses((prev) => prev - 1);
-    }
-  };
 
   const handleAddMeal = () => {
     if (mealType && mealDescription) {
@@ -67,75 +62,23 @@ export default function NutritionScreen() {
 
   return (
     <>
-      <ScreenScrollView contentContainerStyle={styles.scrollContent}>
-        <View
-          style={[
-            styles.waterCard,
-            {
-              backgroundColor: isDark
-                ? Colors.dark.primary + "20"
-                : Colors.light.primary + "20",
-              borderColor: isDark ? Colors.dark.primary : Colors.light.primary,
-            },
-          ]}
-        >
-          <View style={styles.waterHeader}>
-            <Feather
-              name="droplet"
-              size={24}
-              color={isDark ? Colors.dark.primary : Colors.light.primary}
-            />
-            <ThemedText style={styles.waterTitle}>شرب الماء</ThemedText>
-          </View>
-          <View style={styles.waterContent}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.waterButton,
-                {
-                  backgroundColor: theme.backgroundDefault,
-                  opacity: pressed ? 0.7 : 1,
-                },
-              ]}
-              onPress={removeWater}
-            >
-              <Feather name="minus" size={20} color={theme.text} />
-            </Pressable>
-            <View style={styles.waterDisplay}>
-              <ThemedText style={styles.waterCount}>
-                {waterGlasses}
-              </ThemedText>
-              <ThemedText style={styles.waterLabel}>أكواب</ThemedText>
-            </View>
-            <Pressable
-              style={({ pressed }) => [
-                styles.waterButton,
-                {
-                  backgroundColor: theme.backgroundDefault,
-                  opacity: pressed ? 0.7 : 1,
-                },
-              ]}
-              onPress={addWater}
-            >
-              <Feather name="plus" size={20} color={theme.text} />
-            </Pressable>
-          </View>
-          <ThemedText style={styles.waterGoal}>
-            الهدف: ٨ أكواب يومياً
-          </ThemedText>
-        </View>
+      <ScreenScrollView contentContainerStyle={styles.container}>
+        <ThemedText style={styles.title}>التغذية اليومية</ThemedText>
+        <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+          تتبع وجباتك اليومية
+        </ThemedText>
 
         <View style={styles.mealsHeader}>
           <ThemedText style={styles.sectionTitle}>
             الوجبات ({meals.length})
           </ThemedText>
           <Pressable
-            style={({ pressed }) => [
+            style={[
               styles.addButton,
               {
                 backgroundColor: isDark
                   ? Colors.dark.primary
-                  : Colors.light.primary,
-                opacity: pressed ? 0.8 : 1,
+                  : Colors.light.primaryDark,
               },
             ]}
             onPress={() => setShowAddModal(true)}
@@ -144,37 +87,24 @@ export default function NutritionScreen() {
           </Pressable>
         </View>
 
-        {meals.map((meal) => (
-          <View
+        {meals.map((meal, index) => (
+          <MealCard
             key={meal.id}
-            style={[
-              styles.mealCard,
-              {
-                backgroundColor: theme.backgroundDefault,
-                borderColor: theme.border,
-              },
-            ]}
-          >
-            <View style={styles.mealContent}>
-              <View style={styles.mealHeader}>
-                <ThemedText style={styles.mealType}>{meal.type}</ThemedText>
-                <ThemedText style={styles.mealTime}>{meal.time}</ThemedText>
-              </View>
-              <ThemedText style={styles.mealDescription}>
-                {meal.description}
-              </ThemedText>
-            </View>
-            <Pressable
-              style={({ pressed }) => [
-                styles.deleteButton,
-                { opacity: pressed ? 0.5 : 1 },
-              ]}
-              onPress={() => deleteMeal(meal.id)}
-            >
-              <Feather name="trash-2" size={18} color={theme.textSecondary} />
-            </Pressable>
-          </View>
+            meal={meal}
+            index={index}
+            theme={theme}
+            onDelete={() => deleteMeal(meal.id)}
+          />
         ))}
+
+        {meals.length === 0 ? (
+          <View style={[styles.emptyState, { backgroundColor: theme.backgroundSecondary }]}>
+            <Feather name="coffee" size={40} color={theme.textSecondary} />
+            <ThemedText style={[styles.emptyText, { color: theme.textSecondary }]}>
+              لا توجد وجبات مسجلة
+            </ThemedText>
+          </View>
+        ) : null}
       </ScreenScrollView>
       
       <FloatingHomeButton />
@@ -249,55 +179,74 @@ export default function NutritionScreen() {
   );
 }
 
+type MealCardProps = {
+  meal: Meal;
+  index: number;
+  theme: any;
+  onDelete: () => void;
+};
+
+function MealCard({ meal, index, theme, onDelete }: MealCardProps) {
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    progress.value = withDelay(index * 80, withSpring(1, { damping: 15 }));
+  }, []);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(progress.value, [0, 1], [20, 0], Extrapolation.CLAMP) },
+    ],
+  }));
+
+  return (
+    <Animated.View style={animatedStyle}>
+      <View
+        style={[
+          styles.mealCard,
+          {
+            backgroundColor: theme.backgroundSecondary,
+            borderColor: theme.border,
+          },
+        ]}
+      >
+        <View style={styles.mealContent}>
+          <View style={styles.mealCardHeader}>
+            <ThemedText style={styles.mealType}>{meal.type}</ThemedText>
+            <ThemedText style={[styles.mealTime, { color: theme.textSecondary }]}>{meal.time}</ThemedText>
+          </View>
+          <ThemedText style={[styles.mealDescription, { color: theme.textSecondary }]}>
+            {meal.description}
+          </ThemedText>
+        </View>
+        <Pressable
+          style={styles.deleteButton}
+          onPress={onDelete}
+        >
+          <Feather name="trash-2" size={18} color={theme.textSecondary} />
+        </Pressable>
+      </View>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
-  scrollContent: {
-    paddingBottom: 80,
-  },
-  waterCard: {
-    padding: Spacing.xl,
-    borderRadius: BorderRadius.sm,
-    borderWidth: 1,
-    marginBottom: Spacing["3xl"],
-  },
-  waterHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.sm,
-    marginBottom: Spacing.lg,
-  },
-  waterTitle: {
-    fontSize: Typography.h4.fontSize,
-    fontWeight: Typography.h4.fontWeight,
-  },
-  waterContent: {
-    flexDirection: "row",
-    alignItems: "center",
+  container: {
+    flexGrow: 1,
     justifyContent: "center",
-    gap: Spacing.xl,
-    marginBottom: Spacing.md,
+    paddingVertical: Spacing.xl,
   },
-  waterButton: {
-    width: 44,
-    height: 44,
-    borderRadius: BorderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  waterDisplay: {
-    alignItems: "center",
-  },
-  waterCount: {
-    fontSize: Typography.h1.fontSize,
-    fontWeight: Typography.h1.fontWeight,
-  },
-  waterLabel: {
-    fontSize: Typography.small.fontSize,
-    opacity: 0.7,
-  },
-  waterGoal: {
-    fontSize: Typography.small.fontSize,
+  title: {
+    fontSize: Typography.h2.fontSize,
+    fontWeight: Typography.h2.fontWeight,
+    marginBottom: Spacing.sm,
     textAlign: "center",
-    opacity: 0.7,
+  },
+  subtitle: {
+    fontSize: Typography.body.fontSize,
+    marginBottom: Spacing["2xl"],
+    textAlign: "center",
   },
   mealsHeader: {
     flexDirection: "row",
@@ -310,23 +259,23 @@ const styles = StyleSheet.create({
     fontWeight: Typography.h4.fontWeight,
   },
   addButton: {
-    width: 36,
-    height: 36,
-    borderRadius: BorderRadius.full,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
   },
   mealCard: {
     flexDirection: "row",
     padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
+    borderRadius: BorderRadius.md,
     borderWidth: 1,
     marginBottom: Spacing.md,
   },
   mealContent: {
     flex: 1,
   },
-  mealHeader: {
+  mealCardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -338,15 +287,22 @@ const styles = StyleSheet.create({
   },
   mealTime: {
     fontSize: Typography.small.fontSize,
-    opacity: 0.6,
   },
   mealDescription: {
     fontSize: Typography.small.fontSize,
-    opacity: 0.8,
   },
   deleteButton: {
     padding: Spacing.sm,
     justifyContent: "center",
+  },
+  emptyState: {
+    padding: Spacing["2xl"],
+    borderRadius: BorderRadius.md,
+    alignItems: "center",
+    gap: Spacing.md,
+  },
+  emptyText: {
+    fontSize: Typography.body.fontSize,
   },
   modalOverlay: {
     flex: 1,
