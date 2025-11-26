@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { View, StyleSheet, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -8,10 +8,93 @@ import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { useTheme } from "@/hooks/useTheme";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
 import * as Haptics from "expo-haptics";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  withDelay,
+  withSpring,
+  interpolate,
+  Extrapolation,
+} from "react-native-reanimated";
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 type DashboardScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "Dashboard">;
 };
+
+type MenuCardProps = {
+  item: {
+    id: string;
+    title: string;
+    icon: string;
+    screen: keyof MainStackParamList;
+  };
+  index: number;
+  theme: any;
+  isDark: boolean;
+  onPress: () => void;
+};
+
+function MenuCard({ item, index, theme, isDark, onPress }: MenuCardProps) {
+  const progress = useSharedValue(0);
+  const scale = useSharedValue(1);
+
+  useEffect(() => {
+    progress.value = withDelay(index * 80, withSpring(1, { damping: 15 }));
+  }, []);
+
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: interpolate(progress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
+      transform: [
+        { translateY: interpolate(progress.value, [0, 1], [30, 0], Extrapolation.CLAMP) },
+        { scale: scale.value },
+      ],
+    };
+  });
+
+  const handlePressIn = () => {
+    scale.value = withSpring(0.97, { damping: 15 });
+  };
+
+  const handlePressOut = () => {
+    scale.value = withSpring(1, { damping: 15 });
+  };
+
+  return (
+    <AnimatedPressable
+      style={[
+        styles.menuCard,
+        {
+          backgroundColor: theme.backgroundSecondary,
+          borderColor: theme.primary,
+        },
+        animatedStyle,
+      ]}
+      onPress={onPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+    >
+      <View
+        style={[
+          styles.menuIconContainer,
+          {
+            backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryLight,
+          },
+        ]}
+      >
+        <Feather
+          name={item.icon as any}
+          size={28}
+          color={isDark ? Colors.dark.primary : Colors.light.primaryDark}
+        />
+      </View>
+      <ThemedText style={styles.menuTitle}>{item.title}</ThemedText>
+    </AnimatedPressable>
+  );
+}
 
 export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   const { theme, isDark } = useTheme();
@@ -67,40 +150,20 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   };
 
   return (
-    <ScreenScrollView 
+    <ScreenScrollView
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.container}
     >
       <View style={styles.menuGrid}>
-        {menuItems.map((item) => (
-          <Pressable
+        {menuItems.map((item, index) => (
+          <MenuCard
             key={item.id}
-            style={({ pressed }) => [
-              styles.menuCard,
-              {
-                backgroundColor: theme.backgroundSecondary,
-                borderColor: theme.primary,
-                opacity: pressed ? 0.7 : 1,
-              },
-            ]}
+            item={item}
+            index={index}
+            theme={theme}
+            isDark={isDark}
             onPress={() => handleNavigate(item.screen)}
-          >
-            <View
-              style={[
-                styles.menuIconContainer,
-                {
-                  backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryLight,
-                },
-              ]}
-            >
-              <Feather 
-                name={item.icon as any} 
-                size={28} 
-                color={isDark ? Colors.dark.primary : Colors.light.primaryDark} 
-              />
-            </View>
-            <ThemedText style={styles.menuTitle}>{item.title}</ThemedText>
-          </Pressable>
+          />
         ))}
       </View>
     </ScreenScrollView>
