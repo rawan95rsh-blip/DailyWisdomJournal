@@ -62,11 +62,6 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
 
   return (
     <ScreenScrollView showsVerticalScrollIndicator={false}>
-      <ThemedText style={styles.appTitle}>بركة</ThemedText>
-      <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
-        نظّم يومك بإتقان
-      </ThemedText>
-
       <View style={styles.menuGrid}>
         {menuItems.map((item) => (
           <Pressable
@@ -118,17 +113,6 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  appTitle: {
-    fontSize: 36,
-    fontWeight: "700",
-    textAlign: "center",
-    marginBottom: Spacing.xs,
-  },
-  subtitle: {
-    fontSize: Typography.body.fontSize,
-    textAlign: "center",
-    marginBottom: Spacing["3xl"],
-  },
   menuGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
