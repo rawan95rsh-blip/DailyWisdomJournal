@@ -210,7 +210,7 @@ export default function QuranScreen() {
         onRequestClose={() => setModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.background }]}>
+          <View style={[styles.modalContent, { backgroundColor: isDark ? Colors.dark.backgroundSecondary : Colors.light.backgroundSecondary }]}>
             <ThemedText style={styles.modalTitle}>إضافة صفحة جديدة</ThemedText>
             
             <View style={styles.inputContainer}>
@@ -334,28 +334,29 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   pagesGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "flex-start",
+    flexDirection: "column",
+    alignItems: "center",
     gap: Spacing.sm,
   },
   pageCard: {
-    width: "31%",
-    aspectRatio: 1,
-    padding: Spacing.sm,
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
     borderRadius: BorderRadius.sm,
     borderWidth: 1.5,
-    alignItems: "center",
-    justifyContent: "center",
     position: "relative",
   },
   pageNumber: {
     fontSize: 12,
-    marginBottom: Spacing.xs,
+    minWidth: 40,
   },
   firstWords: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "600",
+    flex: 1,
     textAlign: "center",
   },
   checkIcon: {
