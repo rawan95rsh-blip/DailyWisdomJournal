@@ -32,7 +32,7 @@ export function FloatingHomeButton() {
         style={[
           styles.buttonWrapper,
           {
-            bottom: insets.bottom + Spacing.xl,
+            bottom: insets.bottom + Spacing["3xl"],
           },
         ]}
       >
