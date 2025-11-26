@@ -63,10 +63,9 @@ export default function NutritionScreen() {
   return (
     <>
       <ScreenScrollView contentContainerStyle={styles.container}>
-        <ThemedText style={styles.title}>التغذية اليومية</ThemedText>
-        <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
-          تتبع وجباتك اليومية
-        </ThemedText>
+        <View style={[styles.iconContainer, { backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryLight }]}>
+          <Feather name="coffee" size={48} color={isDark ? Colors.dark.primary : Colors.light.primaryDark} />
+        </View>
 
         <View style={styles.mealsHeader}>
           <ThemedText style={styles.sectionTitle}>
@@ -237,16 +236,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: Spacing.xl,
   },
-  title: {
-    fontSize: Typography.h2.fontSize,
-    fontWeight: Typography.h2.fontWeight,
-    marginBottom: Spacing.sm,
-    textAlign: "center",
-  },
-  subtitle: {
-    fontSize: Typography.body.fontSize,
+  iconContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    alignItems: "center",
+    justifyContent: "center",
+    alignSelf: "center",
     marginBottom: Spacing["2xl"],
-    textAlign: "center",
   },
   mealsHeader: {
     flexDirection: "row",
