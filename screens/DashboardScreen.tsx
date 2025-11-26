@@ -65,14 +65,7 @@ function MenuCard({ item, index, theme, isDark, onPress }: MenuCardProps) {
 
   return (
     <AnimatedPressable
-      style={[
-        styles.menuCard,
-        {
-          backgroundColor: isDark ? Colors.dark.primaryLight : Colors.light.primaryLight,
-          borderColor: theme.primary,
-        },
-        animatedStyle,
-      ]}
+      style={[styles.menuItem, animatedStyle]}
       onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
@@ -81,7 +74,7 @@ function MenuCard({ item, index, theme, isDark, onPress }: MenuCardProps) {
         style={[
           styles.menuIconContainer,
           {
-            backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryLight,
+            backgroundColor: isDark ? Colors.dark.primaryLight : Colors.light.primaryLight,
           },
         ]}
       >
@@ -91,7 +84,7 @@ function MenuCard({ item, index, theme, isDark, onPress }: MenuCardProps) {
           color={isDark ? Colors.dark.primary : Colors.light.primaryDark}
         />
       </View>
-      <ThemedText style={styles.menuTitle}>{item.title}</ThemedText>
+      <ThemedText style={[styles.menuTitle, { color: theme.textSecondary }]}>{item.title}</ThemedText>
     </AnimatedPressable>
   );
 }
@@ -176,30 +169,26 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   menuGrid: {
-    flexDirection: "column",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
     alignItems: "center",
-    gap: Spacing.md,
+    gap: Spacing.xl,
     paddingHorizontal: Spacing.xl,
   },
-  menuCard: {
-    width: "100%",
-    height: 70,
-    flexDirection: "row",
+  menuItem: {
     alignItems: "center",
-    paddingHorizontal: Spacing.lg,
-    borderRadius: BorderRadius.md,
-    borderWidth: 1.5,
-    gap: Spacing.md,
+    gap: Spacing.sm,
   },
   menuIconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: BorderRadius.sm,
+    width: 70,
+    height: 70,
+    borderRadius: 35,
     alignItems: "center",
     justifyContent: "center",
   },
   menuTitle: {
-    fontSize: Typography.body.fontSize,
-    fontWeight: "600",
+    fontSize: Typography.small.fontSize,
+    fontWeight: "500",
   },
 });
