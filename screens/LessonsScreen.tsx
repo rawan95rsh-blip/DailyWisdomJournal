@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { View, StyleSheet, Pressable } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, StyleSheet, Pressable, TextInput, Modal, Linking } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
@@ -7,82 +7,249 @@ import { useTheme } from "@/hooks/useTheme";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
 import { FloatingHomeButton } from "@/components/FloatingHomeButton";
 import * as Haptics from "expo-haptics";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  withDelay,
+  interpolate,
+  Extrapolation,
+} from "react-native-reanimated";
 
-type LessonItem = {
+type Sheikh = {
   id: string;
-  title: string;
-  teacher: string;
-  lessons: number;
-  completed: number;
+  name: string;
+  url: string;
 };
+
+const initialSheikhs: Sheikh[] = [
+  { id: "1", name: "الشيخ ابن عثيمين", url: "https://binothaimeen.net" },
+  { id: "2", name: "الشيخ صالح الفوزان", url: "https://alfawzan.af.org.sa" },
+  { id: "3", name: "الشيخ ابن باز", url: "https://binbaz.org.sa" },
+];
+
+type SheikhCardProps = {
+  sheikh: Sheikh;
+  index: number;
+  theme: any;
+  isDark: boolean;
+  onPress: () => void;
+  onEdit: () => void;
+};
+
+function SheikhCard({ sheikh, index, theme, isDark, onPress, onEdit }: SheikhCardProps) {
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    progress.value = withDelay(index * 100, withSpring(1, { damping: 15 }));
+  }, []);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(progress.value, [0, 1], [20, 0], Extrapolation.CLAMP) },
+    ],
+  }));
+
+  return (
+    <Animated.View style={[styles.sheikhCard, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }, animatedStyle]}>
+      <View style={styles.sheikhHeader}>
+        <View style={[styles.sheikhIcon, { backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryLight }]}>
+          <Feather name="user" size={24} color={isDark ? Colors.dark.primary : Colors.light.primaryDark} />
+        </View>
+        <View style={styles.sheikhInfo}>
+          <ThemedText style={styles.sheikhName}>{sheikh.name}</ThemedText>
+          <ThemedText style={[styles.sheikhUrl, { color: theme.textSecondary }]} numberOfLines={1}>
+            {sheikh.url}
+          </ThemedText>
+        </View>
+        <Pressable onPress={onEdit} style={styles.editBtn}>
+          <Feather name="edit-2" size={16} color={theme.textSecondary} />
+        </Pressable>
+      </View>
+
+      <Pressable
+        style={[styles.openButton, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}
+        onPress={onPress}
+      >
+        <Feather name="external-link" size={18} color="#FFFFFF" />
+        <ThemedText style={styles.openButtonText}>فتح دروس الشيخ</ThemedText>
+      </Pressable>
+    </Animated.View>
+  );
+}
 
 export default function LessonsScreen() {
   const { theme, isDark } = useTheme();
-  const [courses, setCourses] = useState<LessonItem[]>([
-    { id: "1", title: "شرح العقيدة الواسطية", teacher: "الشيخ ابن عثيمين", lessons: 24, completed: 10 },
-    { id: "2", title: "شرح الأربعين النووية", teacher: "الشيخ ابن عثيمين", lessons: 42, completed: 28 },
-    { id: "3", title: "شرح رياض الصالحين", teacher: "الشيخ ابن عثيمين", lessons: 100, completed: 45 },
-    { id: "4", title: "شرح كتاب التوحيد", teacher: "الشيخ صالح الفوزان", lessons: 50, completed: 12 },
-  ]);
+  const [sheikhs, setSheikhs] = useState<Sheikh[]>(initialSheikhs);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingSheikh, setEditingSheikh] = useState<Sheikh | null>(null);
+  const [newName, setNewName] = useState("");
+  const [newUrl, setNewUrl] = useState("");
+  const [isAddMode, setIsAddMode] = useState(false);
 
-  const addProgress = (id: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setCourses(courses.map(c => 
-      c.id === id ? { ...c, completed: Math.min(c.completed + 1, c.lessons) } : c
-    ));
+  const handleOpenLink = async (url: string) => {
+    if (!url) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    
+    let formattedUrl = url;
+    if (!url.startsWith("http://") && !url.startsWith("https://")) {
+      formattedUrl = "https://" + url;
+    }
+
+    try {
+      await Linking.openURL(formattedUrl);
+    } catch (error) {
+      console.log("Error opening URL:", error);
+    }
+  };
+
+  const handleEdit = (sheikh: Sheikh) => {
+    setEditingSheikh(sheikh);
+    setNewName(sheikh.name);
+    setNewUrl(sheikh.url);
+    setIsAddMode(false);
+    setModalVisible(true);
+  };
+
+  const handleAdd = () => {
+    setEditingSheikh(null);
+    setNewName("");
+    setNewUrl("");
+    setIsAddMode(true);
+    setModalVisible(true);
+  };
+
+  const handleSave = () => {
+    if (!newName.trim() || !newUrl.trim()) return;
+    
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+    if (isAddMode) {
+      const newSheikh: Sheikh = {
+        id: Date.now().toString(),
+        name: newName.trim(),
+        url: newUrl.trim(),
+      };
+      setSheikhs([...sheikhs, newSheikh]);
+    } else if (editingSheikh) {
+      setSheikhs(sheikhs.map(s => 
+        s.id === editingSheikh.id ? { ...s, name: newName.trim(), url: newUrl.trim() } : s
+      ));
+    }
+
+    setModalVisible(false);
+    setNewName("");
+    setNewUrl("");
   };
 
   return (
     <>
-      <ScreenScrollView showsVerticalScrollIndicator={false}>
+      <ScreenScrollView 
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.container}
+      >
         <ThemedText style={styles.title}>الدروس الشرعية</ThemedText>
         <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
-          متابعة الدروس العلمية
+          اختر الشيخ للوصول لدروسه
         </ThemedText>
 
-        {courses.map((item) => {
-          const progress = (item.completed / item.lessons) * 100;
-          return (
-            <Pressable
-              key={item.id}
-              style={[styles.card, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }]}
-              onPress={() => addProgress(item.id)}
-            >
-              <View style={styles.cardHeader}>
-                <View style={styles.titleContainer}>
-                  <ThemedText style={styles.cardTitle}>{item.title}</ThemedText>
-                  <ThemedText style={[styles.teacher, { color: theme.textSecondary }]}>
-                    {item.teacher}
-                  </ThemedText>
-                </View>
-                <View style={[styles.badge, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
-                  <ThemedText style={styles.badgeText}>{item.completed}/{item.lessons}</ThemedText>
-                </View>
-              </View>
-              <View style={[styles.progressContainer, { backgroundColor: theme.backgroundTertiary }]}>
-                <View 
-                  style={[
-                    styles.progressBar, 
-                    { 
-                      width: `${progress}%`,
-                      backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark,
-                    }
-                  ]} 
-                />
-              </View>
-              <ThemedText style={[styles.progressText, { color: theme.textSecondary }]}>
-                {Math.round(progress)}% مكتمل
-              </ThemedText>
-            </Pressable>
-          );
-        })}
+        <View style={styles.sheikhsList}>
+          {sheikhs.map((sheikh, index) => (
+            <SheikhCard
+              key={sheikh.id}
+              sheikh={sheikh}
+              index={index}
+              theme={theme}
+              isDark={isDark}
+              onPress={() => handleOpenLink(sheikh.url)}
+              onEdit={() => handleEdit(sheikh)}
+            />
+          ))}
+        </View>
+
+        <Pressable
+          style={[styles.addSheikhButton, { borderColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}
+          onPress={handleAdd}
+        >
+          <Feather name="plus" size={20} color={isDark ? Colors.dark.primary : Colors.light.primaryDark} />
+          <ThemedText style={[styles.addSheikhText, { color: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
+            إضافة شيخ جديد
+          </ThemedText>
+        </Pressable>
       </ScreenScrollView>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: isDark ? Colors.dark.backgroundSecondary : Colors.light.backgroundSecondary }]}>
+            <ThemedText style={styles.modalTitle}>
+              {isAddMode ? "إضافة شيخ جديد" : "تعديل بيانات الشيخ"}
+            </ThemedText>
+
+            <View style={styles.inputContainer}>
+              <ThemedText style={[styles.inputLabel, { color: theme.textSecondary }]}>
+                اسم الشيخ
+              </ThemedText>
+              <TextInput
+                style={[styles.input, { backgroundColor: theme.backgroundTertiary, color: theme.text, borderColor: theme.border }]}
+                value={newName}
+                onChangeText={setNewName}
+                placeholder="مثال: الشيخ ابن عثيمين"
+                placeholderTextColor={theme.textSecondary}
+                textAlign="right"
+              />
+            </View>
+
+            <View style={styles.inputContainer}>
+              <ThemedText style={[styles.inputLabel, { color: theme.textSecondary }]}>
+                رابط الدروس
+              </ThemedText>
+              <TextInput
+                style={[styles.input, { backgroundColor: theme.backgroundTertiary, color: theme.text, borderColor: theme.border }]}
+                value={newUrl}
+                onChangeText={setNewUrl}
+                placeholder="مثال: binothaimeen.net"
+                placeholderTextColor={theme.textSecondary}
+                textAlign="right"
+                autoCapitalize="none"
+                keyboardType="url"
+              />
+            </View>
+
+            <View style={styles.modalButtons}>
+              <Pressable
+                style={[styles.modalButton, styles.cancelButton, { borderColor: theme.border }]}
+                onPress={() => setModalVisible(false)}
+              >
+                <ThemedText>إلغاء</ThemedText>
+              </Pressable>
+              <Pressable
+                style={[styles.modalButton, styles.confirmButton, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}
+                onPress={handleSave}
+              >
+                <ThemedText style={{ color: "#FFFFFF" }}>حفظ</ThemedText>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
       <FloatingHomeButton />
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flexGrow: 1,
+    justifyContent: "center",
+    paddingVertical: Spacing.xl,
+  },
   title: {
     fontSize: Typography.h2.fontSize,
     fontWeight: Typography.h2.fontWeight,
@@ -94,52 +261,113 @@ const styles = StyleSheet.create({
     marginBottom: Spacing["2xl"],
     textAlign: "center",
   },
-  card: {
+  sheikhsList: {
+    gap: Spacing.md,
+  },
+  sheikhCard: {
     padding: Spacing.lg,
     borderRadius: BorderRadius.md,
-    borderWidth: 1,
-    marginBottom: Spacing.md,
+    borderWidth: 1.5,
   },
-  cardHeader: {
+  sheikhHeader: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: Spacing.md,
+    alignItems: "center",
+    marginBottom: Spacing.lg,
+    gap: Spacing.md,
   },
-  titleContainer: {
+  sheikhIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sheikhInfo: {
     flex: 1,
-    marginLeft: Spacing.md,
   },
-  cardTitle: {
+  sheikhName: {
     fontSize: Typography.body.fontSize,
-    fontWeight: "600",
+    fontWeight: "700",
     marginBottom: Spacing.xs,
   },
-  teacher: {
+  sheikhUrl: {
     fontSize: Typography.small.fontSize,
   },
-  badge: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
-    borderRadius: BorderRadius.full,
+  editBtn: {
+    padding: Spacing.sm,
   },
-  badgeText: {
-    fontSize: Typography.small.fontSize,
+  openButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    gap: Spacing.sm,
+  },
+  openButtonText: {
+    fontSize: Typography.body.fontSize,
+    fontWeight: "600",
     color: "#FFFFFF",
+  },
+  addSheikhButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    borderWidth: 2,
+    borderStyle: "dashed",
+    marginTop: Spacing.xl,
+    gap: Spacing.sm,
+  },
+  addSheikhText: {
+    fontSize: Typography.body.fontSize,
     fontWeight: "600",
   },
-  progressContainer: {
-    height: 8,
-    borderRadius: BorderRadius.full,
-    overflow: "hidden",
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: Spacing.xl,
   },
-  progressBar: {
-    height: "100%",
-    borderRadius: BorderRadius.full,
+  modalContent: {
+    width: "100%",
+    borderRadius: BorderRadius.md,
+    padding: Spacing.xl,
   },
-  progressText: {
+  modalTitle: {
+    fontSize: Typography.h3.fontSize,
+    fontWeight: Typography.h3.fontWeight,
+    textAlign: "center",
+    marginBottom: Spacing.xl,
+  },
+  inputContainer: {
+    marginBottom: Spacing.lg,
+  },
+  inputLabel: {
     fontSize: Typography.small.fontSize,
-    marginTop: Spacing.sm,
-    textAlign: "left",
+    marginBottom: Spacing.xs,
   },
+  input: {
+    borderWidth: 1,
+    borderRadius: BorderRadius.sm,
+    padding: Spacing.md,
+    fontSize: Typography.body.fontSize,
+  },
+  modalButtons: {
+    flexDirection: "row",
+    gap: Spacing.md,
+    marginTop: Spacing.md,
+  },
+  modalButton: {
+    flex: 1,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    alignItems: "center",
+  },
+  cancelButton: {
+    borderWidth: 1,
+  },
+  confirmButton: {},
 });
