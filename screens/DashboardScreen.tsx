@@ -114,27 +114,26 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
 
 const styles = StyleSheet.create({
   menuGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
+    flexDirection: "column",
+    alignItems: "center",
     gap: Spacing.md,
     marginBottom: Spacing["3xl"],
   },
   menuCard: {
-    width: "45%",
-    padding: Spacing.xl,
+    width: "85%",
+    flexDirection: "row",
+    alignItems: "center",
+    padding: Spacing.lg,
     borderRadius: BorderRadius.md,
     borderWidth: 1.5,
-    alignItems: "center",
-    justifyContent: "center",
+    gap: Spacing.md,
   },
   menuIconContainer: {
-    width: 60,
-    height: 60,
-    borderRadius: BorderRadius.md,
+    width: 50,
+    height: 50,
+    borderRadius: BorderRadius.sm,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: Spacing.md,
   },
   menuTitle: {
     fontSize: Typography.body.fontSize,
