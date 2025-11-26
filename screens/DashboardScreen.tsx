@@ -53,6 +53,12 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
       icon: "dollar-sign",
       screen: "Budget" as keyof MainStackParamList,
     },
+    {
+      id: "profile",
+      title: "الملف الشخصي",
+      icon: "user",
+      screen: "Profile" as keyof MainStackParamList,
+    },
   ];
 
   const handleNavigate = (screen: keyof MainStackParamList) => {
@@ -61,7 +67,10 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   };
 
   return (
-    <ScreenScrollView showsVerticalScrollIndicator={false}>
+    <ScreenScrollView 
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.container}
+    >
       <View style={styles.menuGrid}>
         {menuItems.map((item) => (
           <Pressable
@@ -94,43 +103,34 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
           </Pressable>
         ))}
       </View>
-
-      <Pressable
-        style={({ pressed }) => [
-          styles.profileButton,
-          {
-            backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryDark,
-            opacity: pressed ? 0.8 : 1,
-          },
-        ]}
-        onPress={() => handleNavigate("Profile")}
-      >
-        <Feather name="user" size={20} color="#FFFFFF" />
-        <ThemedText style={styles.profileButtonText}>الملف الشخصي</ThemedText>
-      </Pressable>
     </ScreenScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flexGrow: 1,
+    justifyContent: "center",
+  },
   menuGrid: {
     flexDirection: "column",
     alignItems: "center",
     gap: Spacing.md,
-    marginBottom: Spacing["3xl"],
+    paddingHorizontal: Spacing.xl,
   },
   menuCard: {
-    width: "85%",
+    width: "100%",
+    height: 70,
     flexDirection: "row",
     alignItems: "center",
-    padding: Spacing.lg,
+    paddingHorizontal: Spacing.lg,
     borderRadius: BorderRadius.md,
     borderWidth: 1.5,
     gap: Spacing.md,
   },
   menuIconContainer: {
-    width: 50,
-    height: 50,
+    width: 44,
+    height: 44,
     borderRadius: BorderRadius.sm,
     alignItems: "center",
     justifyContent: "center",
@@ -138,20 +138,5 @@ const styles = StyleSheet.create({
   menuTitle: {
     fontSize: Typography.body.fontSize,
     fontWeight: "600",
-    textAlign: "center",
-  },
-  profileButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: Spacing.lg,
-    paddingHorizontal: Spacing.xl,
-    borderRadius: BorderRadius.md,
-    gap: Spacing.sm,
-  },
-  profileButtonText: {
-    fontSize: Typography.body.fontSize,
-    fontWeight: "600",
-    color: "#FFFFFF",
   },
 });
