@@ -92,7 +92,7 @@ function MenuCard({ item, index, theme, isDark, onPress }: MenuCardProps) {
 export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   const { theme, isDark } = useTheme();
 
-  const menuItems = [
+  const topRow = [
     {
       id: "quran",
       title: "القرآن",
@@ -100,11 +100,20 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
       screen: "Quran" as keyof MainStackParamList,
     },
     {
+      id: "lessons",
+      title: "الدروس",
+      icon: "headphones",
+      screen: "Lessons" as keyof MainStackParamList,
+    },
+    {
       id: "reading",
       title: "القراءة",
       icon: "book-open",
       screen: "Reading" as keyof MainStackParamList,
     },
+  ];
+
+  const middleRow = [
     {
       id: "exercise",
       title: "التمارين",
@@ -118,17 +127,14 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
       screen: "Nutrition" as keyof MainStackParamList,
     },
     {
-      id: "lessons",
-      title: "الدروس",
-      icon: "headphones",
-      screen: "Lessons" as keyof MainStackParamList,
-    },
-    {
       id: "budget",
       title: "الميزانية",
       icon: "dollar-sign",
       screen: "Budget" as keyof MainStackParamList,
     },
+  ];
+
+  const bottomRow = [
     {
       id: "profile",
       title: "الملف الشخصي",
@@ -147,17 +153,43 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.container}
     >
-      <View style={styles.menuGrid}>
-        {menuItems.map((item, index) => (
-          <MenuCard
-            key={item.id}
-            item={item}
-            index={index}
-            theme={theme}
-            isDark={isDark}
-            onPress={() => handleNavigate(item.screen)}
-          />
-        ))}
+      <View style={styles.menuContainer}>
+        <View style={styles.menuRow}>
+          {topRow.map((item, index) => (
+            <MenuCard
+              key={item.id}
+              item={item}
+              index={index}
+              theme={theme}
+              isDark={isDark}
+              onPress={() => handleNavigate(item.screen)}
+            />
+          ))}
+        </View>
+        <View style={styles.menuRow}>
+          {middleRow.map((item, index) => (
+            <MenuCard
+              key={item.id}
+              item={item}
+              index={index + 3}
+              theme={theme}
+              isDark={isDark}
+              onPress={() => handleNavigate(item.screen)}
+            />
+          ))}
+        </View>
+        <View style={styles.menuRow}>
+          {bottomRow.map((item, index) => (
+            <MenuCard
+              key={item.id}
+              item={item}
+              index={index + 6}
+              theme={theme}
+              isDark={isDark}
+              onPress={() => handleNavigate(item.screen)}
+            />
+          ))}
+        </View>
       </View>
     </ScreenScrollView>
   );
@@ -168,13 +200,14 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: "center",
   },
-  menuGrid: {
+  menuContainer: {
+    alignItems: "center",
+    gap: Spacing["2xl"],
+  },
+  menuRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
     justifyContent: "center",
-    alignItems: "flex-start",
     gap: Spacing["3xl"],
-    paddingHorizontal: Spacing["2xl"],
   },
   menuItem: {
     alignItems: "center",
