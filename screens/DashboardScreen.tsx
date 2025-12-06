@@ -49,7 +49,6 @@ type MenuIconProps = {
 function MenuIcon({ item, index, isDark, onPress }: MenuIconProps) {
   const progress = useSharedValue(0);
   const scale = useSharedValue(1);
-  const floatY = useSharedValue(0);
   const rotate = useSharedValue(0);
   const glowPulse = useSharedValue(0);
 
@@ -58,64 +57,42 @@ function MenuIcon({ item, index, isDark, onPress }: MenuIconProps) {
       index * 80,
       withSpring(1, { damping: 12, stiffness: 80 })
     );
-
-    floatY.value = withDelay(
-      index * 100,
-      withRepeat(
-        withSequence(
-          withTiming(-8, { duration: 2000 + index * 200, easing: Easing.inOut(Easing.ease) }),
-          withTiming(8, { duration: 2000 + index * 200, easing: Easing.inOut(Easing.ease) })
-        ),
-        -1,
-        true
-      )
-    );
-
-    glowPulse.value = withDelay(
-      index * 150,
-      withRepeat(
-        withSequence(
-          withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.ease) }),
-          withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.ease) })
-        ),
-        -1,
-        true
-      )
-    );
   }, []);
 
   const handlePressIn = () => {
     scale.value = withSpring(0.85, { damping: 12, stiffness: 400 });
     rotate.value = withSpring(-5, { damping: 10 });
+    glowPulse.value = withSpring(1, { damping: 10 });
   };
 
   const handlePressOut = () => {
     scale.value = withSequence(
-      withSpring(1.1, { damping: 8, stiffness: 300 }),
+      withSpring(1.15, { damping: 8, stiffness: 300 }),
       withSpring(1, { damping: 10 })
     );
     rotate.value = withSequence(
       withSpring(5, { damping: 8 }),
       withSpring(0, { damping: 10 })
     );
+    glowPulse.value = withTiming(0, { duration: 300 });
   };
 
   const containerStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
     transform: [
-      { translateY: interpolate(progress.value, [0, 1], [60, 0], Extrapolation.CLAMP) + floatY.value },
+      { translateY: interpolate(progress.value, [0, 1], [60, 0], Extrapolation.CLAMP) },
       { scale: scale.value * interpolate(progress.value, [0, 1], [0.5, 1], Extrapolation.CLAMP) },
       { rotate: `${rotate.value}deg` },
     ],
   }));
 
   const glowStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(glowPulse.value, [0, 1], [0.3, 0.7]),
+    opacity: interpolate(glowPulse.value, [0, 1], [0, 0.7]),
     transform: [{ scale: interpolate(glowPulse.value, [0, 1], [1, 1.3]) }],
   }));
 
   const innerGlowStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(glowPulse.value, [0, 1], [0.4, 0.9]),
+    opacity: interpolate(glowPulse.value, [0, 1], [0, 0.9]),
     transform: [{ scale: interpolate(glowPulse.value, [0, 1], [1, 1.15]) }],
   }));
 
