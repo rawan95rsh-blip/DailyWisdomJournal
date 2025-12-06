@@ -193,17 +193,17 @@ const styles = StyleSheet.create({
     width: 90,
   },
   menuItem: {
-    width: 72,
-    height: 72,
+    width: 78,
+    height: 78,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: Spacing.xs,
   },
   glowOuter: {
     position: "absolute",
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 76,
+    height: 76,
+    borderRadius: 22,
     ...Platform.select({
       ios: {
         shadowOffset: { width: 0, height: 0 },
@@ -220,9 +220,9 @@ const styles = StyleSheet.create({
   },
   glowInner: {
     position: "absolute",
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 72,
+    height: 72,
+    borderRadius: 21,
     ...Platform.select({
       ios: {
         shadowOffset: { width: 0, height: 0 },
@@ -238,13 +238,13 @@ const styles = StyleSheet.create({
     }),
   },
   iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 70,
+    height: 70,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 3,
-    borderColor: "rgba(255,255,255,0.3)",
+    borderWidth: 2,
+    borderColor: "rgba(255,255,255,0.2)",
     ...Platform.select({
       ios: {
         shadowColor: "#000",
