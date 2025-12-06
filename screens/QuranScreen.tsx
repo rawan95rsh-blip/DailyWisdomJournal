@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, StyleSheet, Pressable, TextInput, Modal } from "react-native";
+import { View, StyleSheet, Pressable, TextInput, Modal, Switch } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
@@ -25,26 +25,26 @@ type QuranPage = {
 };
 
 const quranPagesData: QuranPage[] = [
-  { page: 1, firstWords: "Bismillah", memorized: true },
-  { page: 2, firstWords: "Allatheena", memorized: true },
-  { page: 3, firstWords: "Tilka Arrusul", memorized: true },
-  { page: 4, firstWords: "Ya Ayyuha", memorized: true },
-  { page: 5, firstWords: "Walmuhsanatu", memorized: true },
-  { page: 6, firstWords: "Ya Ahla", memorized: false },
-  { page: 7, firstWords: "Latajidanna", memorized: false },
-  { page: 8, firstWords: "Waitha Samioo", memorized: false },
-  { page: 9, firstWords: "Ya Ayyuha", memorized: false },
-  { page: 10, firstWords: "Watlu Alayhim", memorized: false },
-  { page: 11, firstWords: "Walaw Annahum", memorized: false },
-  { page: 12, firstWords: "Wakatabna", memorized: false },
-  { page: 13, firstWords: "Olaika Allatheena", memorized: false },
-  { page: 14, firstWords: "Alhamdu Lillah", memorized: false },
-  { page: 15, firstWords: "Wahuwa Allathee", memorized: false },
-  { page: 16, firstWords: "Inna Allaha", memorized: false },
-  { page: 17, firstWords: "Wama Qadaroo", memorized: false },
-  { page: 18, firstWords: "Wahatha Kitab", memorized: false },
-  { page: 19, firstWords: "Watammat Kalimatu", memorized: false },
-  { page: 20, firstWords: "Qala Almalau", memorized: false },
+  { page: 1, firstWords: "بِسْمِ اللَّهِ", memorized: true },
+  { page: 2, firstWords: "الَّذِينَ", memorized: true },
+  { page: 3, firstWords: "تِلْكَ الرُّسُلُ", memorized: true },
+  { page: 4, firstWords: "يَا أَيُّهَا", memorized: true },
+  { page: 5, firstWords: "وَالْمُحْصَنَاتُ", memorized: true },
+  { page: 6, firstWords: "يَا أَهْلَ", memorized: false },
+  { page: 7, firstWords: "لَتَجِدَنَّ", memorized: false },
+  { page: 8, firstWords: "وَإِذَا سَمِعُوا", memorized: false },
+  { page: 9, firstWords: "يَا أَيُّهَا", memorized: false },
+  { page: 10, firstWords: "وَاتْلُ عَلَيْهِمْ", memorized: false },
+  { page: 11, firstWords: "وَلَوْ أَنَّهُمْ", memorized: false },
+  { page: 12, firstWords: "وَكَتَبْنَا", memorized: false },
+  { page: 13, firstWords: "أُولَٰئِكَ الَّذِينَ", memorized: false },
+  { page: 14, firstWords: "الْحَمْدُ لِلَّهِ", memorized: false },
+  { page: 15, firstWords: "وَهُوَ الَّذِي", memorized: false },
+  { page: 16, firstWords: "إِنَّ اللَّهَ", memorized: false },
+  { page: 17, firstWords: "وَمَا قَدَرُوا", memorized: false },
+  { page: 18, firstWords: "وَهَٰذَا كِتَابٌ", memorized: false },
+  { page: 19, firstWords: "وَتَمَّتْ كَلِمَتُ", memorized: false },
+  { page: 20, firstWords: "قَالَ الْمَلَأُ", memorized: false },
 ];
 
 type PageCardProps = {
@@ -52,10 +52,11 @@ type PageCardProps = {
   index: number;
   theme: any;
   isDark: boolean;
+  isHandwritten: boolean;
   onPress: () => void;
 };
 
-function PageCard({ item, index, theme, isDark, onPress }: PageCardProps) {
+function PageCard({ item, index, theme, isDark, isHandwritten, onPress }: PageCardProps) {
   const progress = useSharedValue(0);
 
   useEffect(() => {
@@ -88,9 +89,15 @@ function PageCard({ item, index, theme, isDark, onPress }: PageCardProps) {
       onPress={onPress}
     >
       <ThemedText style={[styles.pageNumber, { color: theme.textSecondary }]}>
-        P. {item.page}
+        {item.page}
       </ThemedText>
-      <ThemedText style={styles.firstWords} numberOfLines={1}>
+      <ThemedText 
+        style={[
+          styles.firstWords, 
+          isHandwritten && styles.handwrittenText
+        ]} 
+        numberOfLines={1}
+      >
         {item.firstWords}
       </ThemedText>
       {item.memorized ? (
@@ -108,12 +115,18 @@ export default function QuranScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [newPageNumber, setNewPageNumber] = useState("");
   const [newFirstWords, setNewFirstWords] = useState("");
+  const [isHandwritten, setIsHandwritten] = useState(false);
 
   const toggleMemorized = (pageNum: number) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setPages(pages.map(p =>
       p.page === pageNum ? { ...p, memorized: !p.memorized } : p
     ));
+  };
+
+  const toggleHandwritten = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setIsHandwritten(!isHandwritten);
   };
 
   const addNewPage = () => {
@@ -172,6 +185,22 @@ export default function QuranScreen() {
           </View>
         </View>
 
+        <View style={[styles.styleToggle, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }]}>
+          <View style={styles.styleToggleContent}>
+            <Feather name="edit-3" size={20} color={theme.text} />
+            <ThemedText style={styles.styleToggleLabel}>Handwritten Style</ThemedText>
+          </View>
+          <Switch
+            value={isHandwritten}
+            onValueChange={toggleHandwritten}
+            trackColor={{
+              false: theme.border,
+              true: isDark ? Colors.dark.primary : Colors.light.primaryDark,
+            }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+
         <View style={styles.sectionHeader}>
           <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
             Memorized Pages
@@ -192,6 +221,7 @@ export default function QuranScreen() {
               index={index}
               theme={theme}
               isDark={isDark}
+              isHandwritten={isHandwritten}
               onPress={() => toggleMemorized(item.page)}
             />
           ))}
@@ -228,14 +258,15 @@ export default function QuranScreen() {
 
             <View style={styles.inputContainer}>
               <ThemedText style={[styles.inputLabel, { color: theme.textSecondary }]}>
-                First Words of Page
+                First Words of Page (Arabic)
               </ThemedText>
               <TextInput
-                style={[styles.input, { backgroundColor: theme.backgroundSecondary, color: theme.text, borderColor: theme.border }]}
+                style={[styles.input, styles.arabicInput, { backgroundColor: theme.backgroundSecondary, color: theme.text, borderColor: theme.border }]}
                 value={newFirstWords}
                 onChangeText={setNewFirstWords}
-                placeholder="e.g. Wallatheena Amanoo"
+                placeholder="مثال: بِسْمِ اللَّهِ"
                 placeholderTextColor={theme.textSecondary}
+                textAlign="right"
               />
             </View>
 
@@ -273,7 +304,7 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing.lg,
   },
   summaryContent: {
     flexDirection: "row",
@@ -313,6 +344,24 @@ const styles = StyleSheet.create({
     height: "100%",
     borderRadius: BorderRadius.full,
   },
+  styleToggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 1,
+    marginBottom: Spacing.lg,
+  },
+  styleToggleContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.md,
+  },
+  styleToggleLabel: {
+    fontSize: Typography.body.fontSize,
+    fontWeight: "500",
+  },
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -348,13 +397,18 @@ const styles = StyleSheet.create({
   },
   pageNumber: {
     fontSize: 12,
-    minWidth: 40,
+    minWidth: 30,
   },
   firstWords: {
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: "600",
     flex: 1,
     textAlign: "center",
+  },
+  handwrittenText: {
+    fontStyle: "italic",
+    fontSize: 20,
+    letterSpacing: 1,
   },
   checkIcon: {
     position: "absolute",
@@ -402,6 +456,10 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.sm,
     padding: Spacing.md,
     fontSize: Typography.body.fontSize,
+  },
+  arabicInput: {
+    fontSize: 18,
+    textAlign: "right",
   },
   modalButtons: {
     flexDirection: "row",
