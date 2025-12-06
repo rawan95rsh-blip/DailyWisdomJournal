@@ -1,8 +1,8 @@
 import React from "react";
-import { View, StyleSheet, Image } from "react-native";
+import { View, StyleSheet, Image, Platform } from "react-native";
 
 import { ThemedText } from "@/components/ThemedText";
-import { Spacing } from "@/constants/theme";
+import { Spacing, Colors } from "@/constants/theme";
 
 interface HeaderTitleProps {
   title: string;
@@ -33,7 +33,17 @@ const styles = StyleSheet.create({
     marginLeft: Spacing.sm,
   },
   title: {
-    fontSize: 20,
-    fontWeight: "700",
+    fontSize: 26,
+    fontWeight: "600",
+    fontStyle: "italic",
+    letterSpacing: 2,
+    textShadowColor: Colors.light.primaryLight,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 12,
+    ...Platform.select({
+      web: {
+        textShadow: `0 0 8px ${Colors.light.primaryLight}, 0 0 16px ${Colors.light.primaryLight}, 0 0 24px ${Colors.light.primary}`,
+      },
+    }),
   },
 });
