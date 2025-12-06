@@ -7,7 +7,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ScreenKeyboardAwareScrollView } from "@/components/ScreenKeyboardAwareScrollView";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
-import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { Spacing, BorderRadius, Typography } from "@/constants/theme";
 import * as Haptics from "expo-haptics";
 
 type RegisterScreenProps = {
@@ -28,12 +28,12 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
 
   const handleRegister = async () => {
     if (!fullName.trim() || !email.trim() || !password.trim() || !confirmPassword.trim()) {
-      setError("يرجى ملء جميع الحقول");
+      setError("Please fill in all fields");
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("كلمتا المرور غير متطابقتين");
+      setError("Passwords do not match");
       return;
     }
 
@@ -53,7 +53,7 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
       });
     } else {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      setError(result.error || "حدث خطأ");
+      setError(result.error || "An error occurred");
     }
   };
 
@@ -69,9 +69,9 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
           <View style={[styles.iconContainer, { backgroundColor: isDark ? "#3D252B" : "#E2B3C2" }]}>
             <Feather name="user-plus" size={40} color={isDark ? "#E2B3C2" : "#4E0714"} />
           </View>
-          <ThemedText style={styles.title}>إنشاء حساب</ThemedText>
+          <ThemedText style={styles.title}>Create Account</ThemedText>
           <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
-            أنشئ حسابك للبدء
+            Sign up to get started
           </ThemedText>
         </View>
 
@@ -84,23 +84,23 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
 
         <View style={styles.form}>
           <View style={styles.inputGroup}>
-            <ThemedText style={styles.label}>الاسم الكامل</ThemedText>
+            <ThemedText style={styles.label}>Full Name</ThemedText>
             <View style={[styles.inputContainer, { backgroundColor: isDark ? "#3D252B" : "#FFF", borderColor: theme.border }]}>
+              <Feather name="user" size={20} color={theme.textSecondary} />
               <TextInput
                 style={[styles.input, { color: theme.text }]}
-                placeholder="أدخل اسمك الكامل"
+                placeholder="Enter your full name"
                 placeholderTextColor={theme.textSecondary}
                 value={fullName}
                 onChangeText={setFullName}
-                textAlign="right"
               />
-              <Feather name="user" size={20} color={theme.textSecondary} />
             </View>
           </View>
 
           <View style={styles.inputGroup}>
-            <ThemedText style={styles.label}>البريد الإلكتروني</ThemedText>
+            <ThemedText style={styles.label}>Email</ThemedText>
             <View style={[styles.inputContainer, { backgroundColor: isDark ? "#3D252B" : "#FFF", borderColor: theme.border }]}>
+              <Feather name="mail" size={20} color={theme.textSecondary} />
               <TextInput
                 style={[styles.input, { color: theme.text }]}
                 placeholder="example@email.com"
@@ -110,44 +110,40 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                textAlign="right"
               />
-              <Feather name="mail" size={20} color={theme.textSecondary} />
             </View>
           </View>
 
           <View style={styles.inputGroup}>
-            <ThemedText style={styles.label}>كلمة المرور</ThemedText>
+            <ThemedText style={styles.label}>Password</ThemedText>
             <View style={[styles.inputContainer, { backgroundColor: isDark ? "#3D252B" : "#FFF", borderColor: theme.border }]}>
-              <Pressable onPress={() => setShowPassword(!showPassword)}>
-                <Feather name={showPassword ? "eye" : "eye-off"} size={20} color={theme.textSecondary} />
-              </Pressable>
+              <Feather name="lock" size={20} color={theme.textSecondary} />
               <TextInput
                 style={[styles.input, { color: theme.text }]}
-                placeholder="6 أحرف على الأقل"
+                placeholder="At least 6 characters"
                 placeholderTextColor={theme.textSecondary}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
-                textAlign="right"
               />
-              <Feather name="lock" size={20} color={theme.textSecondary} />
+              <Pressable onPress={() => setShowPassword(!showPassword)}>
+                <Feather name={showPassword ? "eye" : "eye-off"} size={20} color={theme.textSecondary} />
+              </Pressable>
             </View>
           </View>
 
           <View style={styles.inputGroup}>
-            <ThemedText style={styles.label}>تأكيد كلمة المرور</ThemedText>
+            <ThemedText style={styles.label}>Confirm Password</ThemedText>
             <View style={[styles.inputContainer, { backgroundColor: isDark ? "#3D252B" : "#FFF", borderColor: theme.border }]}>
+              <Feather name="lock" size={20} color={theme.textSecondary} />
               <TextInput
                 style={[styles.input, { color: theme.text }]}
-                placeholder="أعد إدخال كلمة المرور"
+                placeholder="Re-enter your password"
                 placeholderTextColor={theme.textSecondary}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 secureTextEntry={!showPassword}
-                textAlign="right"
               />
-              <Feather name="lock" size={20} color={theme.textSecondary} />
             </View>
           </View>
 
@@ -159,15 +155,15 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
             {isLoading ? (
               <ActivityIndicator color="#FFF" />
             ) : (
-              <ThemedText style={styles.buttonText}>إنشاء حساب</ThemedText>
+              <ThemedText style={styles.buttonText}>Create Account</ThemedText>
             )}
           </Pressable>
 
           <View style={styles.footer}>
+            <ThemedText style={{ color: theme.textSecondary }}>Already have an account? </ThemedText>
             <Pressable onPress={navigateToLogin}>
-              <ThemedText style={[styles.linkText, { color: "#781727" }]}>تسجيل الدخول</ThemedText>
+              <ThemedText style={[styles.linkText, { color: "#781727" }]}>Sign In</ThemedText>
             </Pressable>
-            <ThemedText style={{ color: theme.textSecondary }}>لديك حساب بالفعل؟ </ThemedText>
           </View>
         </View>
       </View>
@@ -206,7 +202,6 @@ const styles = StyleSheet.create({
   errorContainer: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "flex-end",
     gap: Spacing.sm,
     padding: Spacing.md,
     borderRadius: BorderRadius.sm,
@@ -224,7 +219,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: Typography.small.fontSize,
     fontWeight: "500",
-    textAlign: "right",
   },
   inputContainer: {
     flexDirection: "row",

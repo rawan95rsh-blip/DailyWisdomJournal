@@ -23,9 +23,9 @@ type Sheikh = {
 };
 
 const initialSheikhs: Sheikh[] = [
-  { id: "1", name: "الشيخ ابن عثيمين", url: "https://binothaimeen.net" },
-  { id: "2", name: "الشيخ صالح الفوزان", url: "https://alfawzan.af.org.sa" },
-  { id: "3", name: "الشيخ ابن باز", url: "https://binbaz.org.sa" },
+  { id: "1", name: "Sheikh Ibn Uthaymeen", url: "https://binothaimeen.net" },
+  { id: "2", name: "Sheikh Salih Al-Fawzan", url: "https://alfawzan.af.org.sa" },
+  { id: "3", name: "Sheikh Ibn Baz", url: "https://binbaz.org.sa" },
 ];
 
 type SheikhCardProps = {
@@ -73,7 +73,7 @@ function SheikhCard({ sheikh, index, theme, isDark, onPress, onEdit }: SheikhCar
         onPress={onPress}
       >
         <Feather name="external-link" size={18} color="#FFFFFF" />
-        <ThemedText style={styles.openButtonText}>فتح دروس الشيخ</ThemedText>
+        <ThemedText style={styles.openButtonText}>Open Lessons</ThemedText>
       </Pressable>
     </Animated.View>
   );
@@ -149,9 +149,9 @@ export default function LessonsScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.container}
       >
-        <ThemedText style={styles.title}>الدروس الشرعية</ThemedText>
+        <ThemedText style={styles.title}>Islamic Lessons</ThemedText>
         <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
-          اختر الشيخ للوصول لدروسه
+          Select a scholar to access their lessons
         </ThemedText>
 
         <View style={styles.sheikhsList}>
@@ -174,7 +174,7 @@ export default function LessonsScreen() {
         >
           <Feather name="plus" size={20} color={isDark ? Colors.dark.primary : Colors.light.primaryDark} />
           <ThemedText style={[styles.addSheikhText, { color: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
-            إضافة شيخ جديد
+            Add New Scholar
           </ThemedText>
         </Pressable>
       </ScreenScrollView>
@@ -188,34 +188,32 @@ export default function LessonsScreen() {
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: isDark ? Colors.dark.backgroundSecondary : Colors.light.backgroundSecondary }]}>
             <ThemedText style={styles.modalTitle}>
-              {isAddMode ? "إضافة شيخ جديد" : "تعديل بيانات الشيخ"}
+              {isAddMode ? "Add New Scholar" : "Edit Scholar"}
             </ThemedText>
 
             <View style={styles.inputContainer}>
               <ThemedText style={[styles.inputLabel, { color: theme.textSecondary }]}>
-                اسم الشيخ
+                Scholar Name
               </ThemedText>
               <TextInput
                 style={[styles.input, { backgroundColor: theme.backgroundTertiary, color: theme.text, borderColor: theme.border }]}
                 value={newName}
                 onChangeText={setNewName}
-                placeholder="مثال: الشيخ ابن عثيمين"
+                placeholder="e.g. Sheikh Ibn Uthaymeen"
                 placeholderTextColor={theme.textSecondary}
-                textAlign="right"
               />
             </View>
 
             <View style={styles.inputContainer}>
               <ThemedText style={[styles.inputLabel, { color: theme.textSecondary }]}>
-                رابط الدروس
+                Lessons URL
               </ThemedText>
               <TextInput
                 style={[styles.input, { backgroundColor: theme.backgroundTertiary, color: theme.text, borderColor: theme.border }]}
                 value={newUrl}
                 onChangeText={setNewUrl}
-                placeholder="مثال: binothaimeen.net"
+                placeholder="e.g. binothaimeen.net"
                 placeholderTextColor={theme.textSecondary}
-                textAlign="right"
                 autoCapitalize="none"
                 keyboardType="url"
               />
@@ -226,13 +224,13 @@ export default function LessonsScreen() {
                 style={[styles.modalButton, styles.cancelButton, { borderColor: theme.border }]}
                 onPress={() => setModalVisible(false)}
               >
-                <ThemedText>إلغاء</ThemedText>
+                <ThemedText>Cancel</ThemedText>
               </Pressable>
               <Pressable
                 style={[styles.modalButton, styles.confirmButton, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}
                 onPress={handleSave}
               >
-                <ThemedText style={{ color: "#FFFFFF" }}>حفظ</ThemedText>
+                <ThemedText style={{ color: "#FFFFFF" }}>Save</ThemedText>
               </Pressable>
             </View>
           </View>

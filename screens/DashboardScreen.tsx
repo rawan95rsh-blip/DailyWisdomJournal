@@ -141,13 +141,13 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   };
 
   const menuItems = [
-    { id: "quran", title: "القرآن", icon: "book", screen: "Quran" as keyof MainStackParamList },
-    { id: "lessons", title: "الدروس", icon: "headphones", screen: "Lessons" as keyof MainStackParamList },
-    { id: "reading", title: "القراءة", icon: "book-open", screen: "Reading" as keyof MainStackParamList },
-    { id: "exercise", title: "التمارين", icon: "activity", screen: "Exercise" as keyof MainStackParamList },
-    { id: "nutrition", title: "التغذية", icon: "coffee", screen: "Nutrition" as keyof MainStackParamList },
-    { id: "budget", title: "الميزانية", icon: "dollar-sign", screen: "Budget" as keyof MainStackParamList },
-    { id: "profile", title: "الملف الشخصي", icon: "user", screen: "Profile" as keyof MainStackParamList },
+    { id: "quran", title: "Quran", icon: "book", screen: "Quran" as keyof MainStackParamList },
+    { id: "lessons", title: "Lessons", icon: "headphones", screen: "Lessons" as keyof MainStackParamList },
+    { id: "reading", title: "Reading", icon: "book-open", screen: "Reading" as keyof MainStackParamList },
+    { id: "exercise", title: "Exercise", icon: "activity", screen: "Exercise" as keyof MainStackParamList },
+    { id: "nutrition", title: "Nutrition", icon: "coffee", screen: "Nutrition" as keyof MainStackParamList },
+    { id: "budget", title: "Budget", icon: "dollar-sign", screen: "Budget" as keyof MainStackParamList },
+    { id: "profile", title: "Profile", icon: "user", screen: "Profile" as keyof MainStackParamList },
   ];
 
   const handleNavigate = (screen: keyof MainStackParamList) => {

@@ -29,8 +29,8 @@ export default function NutritionScreen() {
   const { theme, isDark } = useTheme();
 
   const [meals, setMeals] = useState<Meal[]>([
-    { id: "1", type: "الإفطار", description: "شوفان مع الحليب والفواكه", time: "٧:٣٠" },
-    { id: "2", type: "الغداء", description: "دجاج مشوي مع الأرز والخضار", time: "١:٠٠" },
+    { id: "1", type: "Breakfast", description: "Oatmeal with milk and fruits", time: "7:30" },
+    { id: "2", type: "Lunch", description: "Grilled chicken with rice and vegetables", time: "1:00" },
   ]);
 
   const [showAddModal, setShowAddModal] = useState(false);
@@ -69,7 +69,7 @@ export default function NutritionScreen() {
 
         <View style={styles.mealsHeader}>
           <ThemedText style={styles.sectionTitle}>
-            الوجبات ({meals.length})
+            Meals ({meals.length})
           </ThemedText>
           <Pressable
             style={[
@@ -100,7 +100,7 @@ export default function NutritionScreen() {
           <View style={[styles.emptyState, { backgroundColor: theme.backgroundSecondary }]}>
             <Feather name="coffee" size={40} color={theme.textSecondary} />
             <ThemedText style={[styles.emptyText, { color: theme.textSecondary }]}>
-              لا توجد وجبات مسجلة
+              No meals recorded
             </ThemedText>
           </View>
         ) : null}
@@ -122,7 +122,7 @@ export default function NutritionScreen() {
             ]}
           >
             <View style={styles.modalHeader}>
-              <ThemedText style={styles.modalTitle}>إضافة وجبة</ThemedText>
+              <ThemedText style={styles.modalTitle}>Add Meal</ThemedText>
               <Pressable onPress={() => setShowAddModal(false)}>
                 <Feather name="x" size={24} color={theme.text} />
               </Pressable>
@@ -130,7 +130,7 @@ export default function NutritionScreen() {
 
             <View style={styles.modalBody}>
               <View style={styles.fieldContainer}>
-                <ThemedText style={styles.label}>نوع الوجبة</ThemedText>
+                <ThemedText style={styles.label}>Meal Type</ThemedText>
                 <TextInput
                   style={[
                     styles.input,
@@ -142,13 +142,13 @@ export default function NutritionScreen() {
                   ]}
                   value={mealType}
                   onChangeText={setMealType}
-                  placeholder="مثال: الإفطار"
+                  placeholder="e.g. Breakfast"
                   placeholderTextColor={theme.textSecondary}
                 />
               </View>
 
               <View style={styles.fieldContainer}>
-                <ThemedText style={styles.label}>الوصف</ThemedText>
+                <ThemedText style={styles.label}>Description</ThemedText>
                 <TextInput
                   style={[
                     styles.input,
@@ -161,7 +161,7 @@ export default function NutritionScreen() {
                   ]}
                   value={mealDescription}
                   onChangeText={setMealDescription}
-                  placeholder="ماذا أكلت؟"
+                  placeholder="What did you eat?"
                   placeholderTextColor={theme.textSecondary}
                   multiline
                   numberOfLines={3}
@@ -169,7 +169,7 @@ export default function NutritionScreen() {
                 />
               </View>
 
-              <Button onPress={handleAddMeal}>إضافة الوجبة</Button>
+              <Button onPress={handleAddMeal}>Add Meal</Button>
             </View>
           </View>
         </ThemedView>
@@ -341,7 +341,6 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.sm,
     paddingHorizontal: Spacing.lg,
     fontSize: Typography.body.fontSize,
-    textAlign: "right",
   },
   textArea: {
     height: 100,

@@ -25,26 +25,26 @@ type QuranPage = {
 };
 
 const quranPagesData: QuranPage[] = [
-  { page: 1, firstWords: "بسم الله", memorized: true },
-  { page: 2, firstWords: "الذين يؤمنون", memorized: true },
-  { page: 3, firstWords: "تلك الرسل", memorized: true },
-  { page: 4, firstWords: "يا أيها", memorized: true },
-  { page: 5, firstWords: "والمحصنات...", memorized: true },
-  { page: 6, firstWords: "يا أهل", memorized: false },
-  { page: 7, firstWords: "لتجدن أشد", memorized: false },
-  { page: 8, firstWords: "وإذا سمعوا", memorized: false },
-  { page: 9, firstWords: "يا أيها", memorized: false },
-  { page: 10, firstWords: "واتل عليهم", memorized: false },
-  { page: 11, firstWords: "ولو أنهم", memorized: false },
-  { page: 12, firstWords: "وكتبنا عليهم", memorized: false },
-  { page: 13, firstWords: "أولئك الذين", memorized: false },
-  { page: 14, firstWords: "الحمد لله", memorized: false },
-  { page: 15, firstWords: "وهو الذي", memorized: false },
-  { page: 16, firstWords: "إن الله", memorized: false },
-  { page: 17, firstWords: "وما قدروا", memorized: false },
-  { page: 18, firstWords: "وهذا كتاب", memorized: false },
-  { page: 19, firstWords: "وتمت كلمت", memorized: false },
-  { page: 20, firstWords: "قال الملأ", memorized: false },
+  { page: 1, firstWords: "Bismillah", memorized: true },
+  { page: 2, firstWords: "Allatheena", memorized: true },
+  { page: 3, firstWords: "Tilka Arrusul", memorized: true },
+  { page: 4, firstWords: "Ya Ayyuha", memorized: true },
+  { page: 5, firstWords: "Walmuhsanatu", memorized: true },
+  { page: 6, firstWords: "Ya Ahla", memorized: false },
+  { page: 7, firstWords: "Latajidanna", memorized: false },
+  { page: 8, firstWords: "Waitha Samioo", memorized: false },
+  { page: 9, firstWords: "Ya Ayyuha", memorized: false },
+  { page: 10, firstWords: "Watlu Alayhim", memorized: false },
+  { page: 11, firstWords: "Walaw Annahum", memorized: false },
+  { page: 12, firstWords: "Wakatabna", memorized: false },
+  { page: 13, firstWords: "Olaika Allatheena", memorized: false },
+  { page: 14, firstWords: "Alhamdu Lillah", memorized: false },
+  { page: 15, firstWords: "Wahuwa Allathee", memorized: false },
+  { page: 16, firstWords: "Inna Allaha", memorized: false },
+  { page: 17, firstWords: "Wama Qadaroo", memorized: false },
+  { page: 18, firstWords: "Wahatha Kitab", memorized: false },
+  { page: 19, firstWords: "Watammat Kalimatu", memorized: false },
+  { page: 20, firstWords: "Qala Almalau", memorized: false },
 ];
 
 type PageCardProps = {
@@ -57,7 +57,6 @@ type PageCardProps = {
 
 function PageCard({ item, index, theme, isDark, onPress }: PageCardProps) {
   const progress = useSharedValue(0);
-  const scale = useSharedValue(1);
 
   useEffect(() => {
     progress.value = withDelay(index * 40, withSpring(1, { damping: 15 }));
@@ -89,7 +88,7 @@ function PageCard({ item, index, theme, isDark, onPress }: PageCardProps) {
       onPress={onPress}
     >
       <ThemedText style={[styles.pageNumber, { color: theme.textSecondary }]}>
-        ص {item.page}
+        P. {item.page}
       </ThemedText>
       <ThemedText style={styles.firstWords} numberOfLines={1}>
         {item.firstWords}
@@ -144,14 +143,14 @@ export default function QuranScreen() {
   return (
     <>
       <ScreenScrollView showsVerticalScrollIndicator={false}>
-        <ThemedText style={styles.title}>حفظ القرآن</ThemedText>
+        <ThemedText style={styles.title}>Quran Memorization</ThemedText>
 
         <View style={[styles.summaryCard, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }]}>
           <View style={styles.summaryContent}>
             <View style={styles.summaryTextContainer}>
-              <ThemedText style={styles.summaryTitle}>التقدم في الحفظ</ThemedText>
+              <ThemedText style={styles.summaryTitle}>Memorization Progress</ThemedText>
               <ThemedText style={[styles.summarySubtitle, { color: theme.textSecondary }]}>
-                {memorizedCount} من {pages.length} وجه
+                {memorizedCount} of {pages.length} pages
               </ThemedText>
             </View>
             <View style={[styles.progressCircle, { borderColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
@@ -175,7 +174,7 @@ export default function QuranScreen() {
 
         <View style={styles.sectionHeader}>
           <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-            رؤوس الأوجه المحفوظة
+            Memorized Pages
           </ThemedText>
           <Pressable
             style={[styles.addButton, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}
@@ -199,7 +198,7 @@ export default function QuranScreen() {
         </View>
 
         <ThemedText style={[styles.sourceText, { color: theme.textSecondary }]}>
-          المصدر: مصحف المدينة النبوية - جامعة الملك سعود
+          Source: Madina Mushaf - King Saud University
         </ThemedText>
       </ScreenScrollView>
 
@@ -211,34 +210,32 @@ export default function QuranScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: isDark ? Colors.dark.backgroundSecondary : Colors.light.backgroundSecondary }]}>
-            <ThemedText style={styles.modalTitle}>إضافة صفحة جديدة</ThemedText>
+            <ThemedText style={styles.modalTitle}>Add New Page</ThemedText>
             
             <View style={styles.inputContainer}>
               <ThemedText style={[styles.inputLabel, { color: theme.textSecondary }]}>
-                رقم الصفحة (1-604)
+                Page Number (1-604)
               </ThemedText>
               <TextInput
                 style={[styles.input, { backgroundColor: theme.backgroundSecondary, color: theme.text, borderColor: theme.border }]}
                 value={newPageNumber}
                 onChangeText={setNewPageNumber}
                 keyboardType="number-pad"
-                placeholder="مثال: 25"
+                placeholder="e.g. 25"
                 placeholderTextColor={theme.textSecondary}
-                textAlign="right"
               />
             </View>
 
             <View style={styles.inputContainer}>
               <ThemedText style={[styles.inputLabel, { color: theme.textSecondary }]}>
-                أول كلمتين من الصفحة
+                First Words of Page
               </ThemedText>
               <TextInput
                 style={[styles.input, { backgroundColor: theme.backgroundSecondary, color: theme.text, borderColor: theme.border }]}
                 value={newFirstWords}
                 onChangeText={setNewFirstWords}
-                placeholder="مثال: والذين آمنوا"
+                placeholder="e.g. Wallatheena Amanoo"
                 placeholderTextColor={theme.textSecondary}
-                textAlign="right"
               />
             </View>
 
@@ -247,13 +244,13 @@ export default function QuranScreen() {
                 style={[styles.modalButton, styles.cancelButton, { borderColor: theme.border }]}
                 onPress={() => setModalVisible(false)}
               >
-                <ThemedText>إلغاء</ThemedText>
+                <ThemedText>Cancel</ThemedText>
               </Pressable>
               <Pressable
                 style={[styles.modalButton, styles.confirmButton, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}
                 onPress={addNewPage}
               >
-                <ThemedText style={{ color: "#FFFFFF" }}>إضافة</ThemedText>
+                <ThemedText style={{ color: "#FFFFFF" }}>Add</ThemedText>
               </Pressable>
             </View>
           </View>
@@ -362,7 +359,7 @@ const styles = StyleSheet.create({
   checkIcon: {
     position: "absolute",
     top: -5,
-    left: -5,
+    right: -5,
     width: 18,
     height: 18,
     borderRadius: 9,

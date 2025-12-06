@@ -56,14 +56,6 @@ const secureGet = async (key: string): Promise<string | null> => {
   }
 };
 
-const secureDelete = async (key: string): Promise<void> => {
-  if (Platform.OS === "web") {
-    await AsyncStorage.removeItem(key);
-  } else {
-    await SecureStore.deleteItemAsync(key);
-  }
-};
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -146,7 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (attempts.count >= RATE_LIMIT_MAX_ATTEMPTS && timeSinceLastAttempt < RATE_LIMIT_COOLDOWN_MS) {
       const remainingSeconds = Math.ceil((RATE_LIMIT_COOLDOWN_MS - timeSinceLastAttempt) / 1000);
-      return { success: false, error: `تم تجاوز الحد المسموح. انتظر ${remainingSeconds} ثانية` };
+      return { success: false, error: `Too many attempts. Wait ${remainingSeconds} seconds` };
     }
 
     if (timeSinceLastAttempt >= RATE_LIMIT_COOLDOWN_MS) {
@@ -158,7 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (!userData) {
       await updateLoginAttempts(normalizedEmail, (attempts.count % RATE_LIMIT_MAX_ATTEMPTS) + 1);
-      return { success: false, error: "البريد الإلكتروني أو كلمة المرور غير صحيحة" };
+      return { success: false, error: "Invalid email or password" };
     }
 
     const storedHash = await getPasswordHash(normalizedEmail);
@@ -166,7 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (!storedHash || storedHash !== inputHash) {
       await updateLoginAttempts(normalizedEmail, (attempts.count % RATE_LIMIT_MAX_ATTEMPTS) + 1);
-      return { success: false, error: "البريد الإلكتروني أو كلمة المرور غير صحيحة" };
+      return { success: false, error: "Invalid email or password" };
     }
 
     await clearLoginAttempts(normalizedEmail);
@@ -180,21 +172,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const normalizedEmail = email.toLowerCase().trim();
 
     if (!fullName.trim()) {
-      return { success: false, error: "الاسم الكامل مطلوب" };
+      return { success: false, error: "Full name is required" };
     }
 
     if (!normalizedEmail) {
-      return { success: false, error: "البريد الإلكتروني مطلوب" };
+      return { success: false, error: "Email is required" };
     }
 
     if (password.length < 6) {
-      return { success: false, error: "كلمة المرور يجب أن تكون 6 أحرف على الأقل" };
+      return { success: false, error: "Password must be at least 6 characters" };
     }
 
     const users = await getUsers();
 
     if (users[normalizedEmail]) {
-      return { success: false, error: "البريد الإلكتروني مسجل مسبقاً" };
+      return { success: false, error: "Email is already registered" };
     }
 
     const newUser: User = {

@@ -1,12 +1,11 @@
 import React, { useState } from "react";
-import { View, StyleSheet, Pressable, TextInput } from "react-native";
+import { View, StyleSheet } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
 import { ScreenKeyboardAwareScrollView } from "@/components/ScreenKeyboardAwareScrollView";
 import { useTheme } from "@/hooks/useTheme";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
 import { FloatingHomeButton } from "@/components/FloatingHomeButton";
-import * as Haptics from "expo-haptics";
 
 type BudgetCategory = {
   id: string;
@@ -18,12 +17,12 @@ type BudgetCategory = {
 
 export default function BudgetScreen() {
   const { theme, isDark } = useTheme();
-  const [categories, setCategories] = useState<BudgetCategory[]>([
-    { id: "1", name: "الطعام", icon: "shopping-bag", budget: 1500, spent: 850 },
-    { id: "2", name: "المواصلات", icon: "truck", budget: 500, spent: 320 },
-    { id: "3", name: "الكتب", icon: "book-open", budget: 300, spent: 150 },
-    { id: "4", name: "الصدقات", icon: "heart", budget: 400, spent: 400 },
-    { id: "5", name: "متفرقات", icon: "more-horizontal", budget: 600, spent: 280 },
+  const [categories] = useState<BudgetCategory[]>([
+    { id: "1", name: "Food", icon: "shopping-bag", budget: 1500, spent: 850 },
+    { id: "2", name: "Transport", icon: "truck", budget: 500, spent: 320 },
+    { id: "3", name: "Books", icon: "book-open", budget: 300, spent: 150 },
+    { id: "4", name: "Charity", icon: "heart", budget: 400, spent: 400 },
+    { id: "5", name: "Misc", icon: "more-horizontal", budget: 600, spent: 280 },
   ]);
 
   const totalBudget = categories.reduce((sum, c) => sum + c.budget, 0);
@@ -33,24 +32,24 @@ export default function BudgetScreen() {
   return (
     <>
       <ScreenKeyboardAwareScrollView showsVerticalScrollIndicator={false}>
-        <ThemedText style={styles.title}>الميزانية الشهرية</ThemedText>
+        <ThemedText style={styles.title}>Monthly Budget</ThemedText>
         
         <View style={[styles.summaryCard, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }]}>
           <View style={styles.summaryRow}>
             <View style={styles.summaryItem}>
-              <ThemedText style={[styles.summaryLabel, { color: theme.textSecondary }]}>الميزانية</ThemedText>
-              <ThemedText style={styles.summaryValue}>{totalBudget} ر.س</ThemedText>
+              <ThemedText style={[styles.summaryLabel, { color: theme.textSecondary }]}>Budget</ThemedText>
+              <ThemedText style={styles.summaryValue}>${totalBudget}</ThemedText>
             </View>
             <View style={styles.summaryItem}>
-              <ThemedText style={[styles.summaryLabel, { color: theme.textSecondary }]}>المصروف</ThemedText>
+              <ThemedText style={[styles.summaryLabel, { color: theme.textSecondary }]}>Spent</ThemedText>
               <ThemedText style={[styles.summaryValue, { color: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
-                {totalSpent} ر.س
+                ${totalSpent}
               </ThemedText>
             </View>
             <View style={styles.summaryItem}>
-              <ThemedText style={[styles.summaryLabel, { color: theme.textSecondary }]}>المتبقي</ThemedText>
+              <ThemedText style={[styles.summaryLabel, { color: theme.textSecondary }]}>Remaining</ThemedText>
               <ThemedText style={[styles.summaryValue, { color: theme.success }]}>
-                {totalBudget - totalSpent} ر.س
+                ${totalBudget - totalSpent}
               </ThemedText>
             </View>
           </View>
@@ -87,7 +86,7 @@ export default function BudgetScreen() {
                 </View>
                 <ThemedText style={styles.cardTitle}>{item.name}</ThemedText>
                 <ThemedText style={[styles.cardAmount, { color: theme.textSecondary }]}>
-                  {item.spent}/{item.budget}
+                  ${item.spent}/${item.budget}
                 </ThemedText>
               </View>
               <View style={[styles.progressContainer, { backgroundColor: theme.backgroundTertiary }]}>
@@ -167,7 +166,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.sm,
     alignItems: "center",
     justifyContent: "center",
-    marginLeft: Spacing.md,
+    marginRight: Spacing.md,
   },
   cardTitle: {
     flex: 1,

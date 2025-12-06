@@ -23,7 +23,7 @@ const avatars = [
 export default function ProfileScreen({ navigation }: ProfileScreenProps) {
   const { theme, isDark } = useTheme();
 
-  const [name, setName] = useState("أحمد");
+  const [name, setName] = useState("John");
   const [selectedAvatar, setSelectedAvatar] = useState(0);
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(isDark);
@@ -44,9 +44,9 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
   };
 
   const stats = [
-    { label: "أيام متتالية", value: "12", icon: "zap" },
-    { label: "إنجازات الأسبوع", value: "45", icon: "check-circle" },
-    { label: "المعدل اليومي", value: "85%", icon: "trending-up" },
+    { label: "Streak Days", value: "12", icon: "zap" },
+    { label: "Weekly Tasks", value: "45", icon: "check-circle" },
+    { label: "Daily Average", value: "85%", icon: "trending-up" },
   ];
 
   return (
@@ -79,7 +79,7 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
       </View>
 
       <View style={styles.nameSection}>
-        <ThemedText style={styles.label}>الاسم</ThemedText>
+        <ThemedText style={styles.label}>Name</ThemedText>
         <TextInput
           style={[
             styles.nameInput,
@@ -91,14 +91,13 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
           ]}
           value={name}
           onChangeText={setName}
-          placeholder="أدخل اسمك"
+          placeholder="Enter your name"
           placeholderTextColor={theme.textSecondary}
-          textAlign="right"
         />
       </View>
 
       <View style={styles.statsSection}>
-        <ThemedText style={styles.sectionTitle}>الإحصائيات</ThemedText>
+        <ThemedText style={styles.sectionTitle}>Statistics</ThemedText>
         <View style={styles.statsGrid}>
           {stats.map((stat, index) => (
             <View
@@ -135,7 +134,7 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
       </View>
 
       <View style={styles.settingsSection}>
-        <ThemedText style={styles.sectionTitle}>الإعدادات</ThemedText>
+        <ThemedText style={styles.sectionTitle}>Settings</ThemedText>
 
         <View
           style={[
@@ -153,7 +152,7 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
               color={theme.text}
               style={styles.settingIcon}
             />
-            <ThemedText style={styles.settingLabel}>الوضع الليلي</ThemedText>
+            <ThemedText style={styles.settingLabel}>Dark Mode</ThemedText>
           </View>
           <Switch
             value={darkMode}
@@ -182,7 +181,7 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
               color={theme.text}
               style={styles.settingIcon}
             />
-            <ThemedText style={styles.settingLabel}>الإشعارات</ThemedText>
+            <ThemedText style={styles.settingLabel}>Notifications</ThemedText>
           </View>
           <Switch
             value={notifications}
@@ -212,17 +211,17 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
               color={theme.text}
               style={styles.settingIcon}
             />
-            <ThemedText style={styles.settingLabel}>اللغة</ThemedText>
+            <ThemedText style={styles.settingLabel}>Language</ThemedText>
           </View>
           <View style={styles.settingRight}>
-            <ThemedText style={styles.settingValue}>العربية</ThemedText>
-            <Feather name="chevron-left" size={20} color={theme.textSecondary} />
+            <ThemedText style={styles.settingValue}>English</ThemedText>
+            <Feather name="chevron-right" size={20} color={theme.textSecondary} />
           </View>
         </Pressable>
       </View>
 
       <View style={styles.testingSection}>
-        <ThemedText style={styles.sectionTitle}>الاختبار</ThemedText>
+        <ThemedText style={styles.sectionTitle}>Testing</ThemedText>
         <Pressable
           style={({ pressed }) => [
             styles.crashButton,
@@ -231,7 +230,7 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
           onPress={() => navigation.navigate("Crash")}
         >
           <ThemedText style={styles.crashButtonText}>
-            اختبار إعادة التشغيل
+            Test App Restart
           </ThemedText>
         </Pressable>
       </View>
@@ -334,7 +333,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   settingIcon: {
-    marginLeft: Spacing.md,
+    marginRight: Spacing.md,
   },
   settingLabel: {
     fontSize: Typography.body.fontSize,

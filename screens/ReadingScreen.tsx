@@ -23,7 +23,6 @@ export default function ReadingScreen() {
   const [isEditing, setIsEditing] = useState(false);
 
   const cardProgress = useSharedValue(0);
-  const buttonScale = useSharedValue(1);
 
   useEffect(() => {
     cardProgress.value = withDelay(100, withSpring(1, { damping: 15 }));
@@ -85,9 +84,9 @@ export default function ReadingScreen() {
             />
           </View>
 
-          <ThemedText style={styles.title}>القراءة اليومية</ThemedText>
+          <ThemedText style={styles.title}>Daily Reading</ThemedText>
           <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
-            أضف رابط كتابك للمتابعة
+            Add your book link to continue reading
           </ThemedText>
 
           {savedUrl && !isEditing ? (
@@ -107,7 +106,7 @@ export default function ReadingScreen() {
                 onPress={handleOpenLink}
               >
                 <Feather name="external-link" size={20} color="#FFFFFF" />
-                <ThemedText style={styles.openButtonText}>فتح الكتاب</ThemedText>
+                <ThemedText style={styles.openButtonText}>Open Book</ThemedText>
               </Pressable>
             </View>
           ) : (
@@ -118,9 +117,8 @@ export default function ReadingScreen() {
                   style={[styles.input, { color: theme.text }]}
                   value={bookUrl}
                   onChangeText={setBookUrl}
-                  placeholder="الصق رابط الكتاب هنا..."
+                  placeholder="Paste book link here..."
                   placeholderTextColor={theme.textSecondary}
-                  textAlign="right"
                   autoCapitalize="none"
                   autoCorrect={false}
                   keyboardType="url"
@@ -141,7 +139,7 @@ export default function ReadingScreen() {
               >
                 <Feather name="check" size={20} color={bookUrl.trim() ? "#FFFFFF" : theme.textSecondary} />
                 <ThemedText style={[styles.saveButtonText, { color: bookUrl.trim() ? "#FFFFFF" : theme.textSecondary }]}>
-                  حفظ الرابط
+                  Save Link
                 </ThemedText>
               </Pressable>
             </View>
@@ -150,7 +148,7 @@ export default function ReadingScreen() {
           <View style={[styles.tipBox, { backgroundColor: theme.backgroundTertiary }]}>
             <Feather name="info" size={16} color={theme.textSecondary} />
             <ThemedText style={[styles.tipText, { color: theme.textSecondary }]}>
-              يمكنك إضافة رابط من أي موقع للكتب مثل المكتبة الشاملة أو أرشيف
+              You can add a link from any book website like Internet Archive or other libraries
             </ThemedText>
           </View>
         </Animated.View>
@@ -263,6 +261,5 @@ const styles = StyleSheet.create({
   tipText: {
     flex: 1,
     fontSize: Typography.small.fontSize,
-    textAlign: "right",
   },
 });

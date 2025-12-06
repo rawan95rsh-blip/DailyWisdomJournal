@@ -7,7 +7,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ScreenKeyboardAwareScrollView } from "@/components/ScreenKeyboardAwareScrollView";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
-import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { Spacing, BorderRadius, Typography } from "@/constants/theme";
 import * as Haptics from "expo-haptics";
 
 type LoginScreenProps = {
@@ -26,7 +26,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      setError("يرجى ملء جميع الحقول");
+      setError("Please fill in all fields");
       return;
     }
 
@@ -46,7 +46,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
       });
     } else {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      setError(result.error || "حدث خطأ");
+      setError(result.error || "An error occurred");
     }
   };
 
@@ -62,9 +62,9 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
           <View style={[styles.iconContainer, { backgroundColor: isDark ? "#3D252B" : "#E2B3C2" }]}>
             <Feather name="user" size={40} color={isDark ? "#E2B3C2" : "#4E0714"} />
           </View>
-          <ThemedText style={styles.title}>تسجيل الدخول</ThemedText>
+          <ThemedText style={styles.title}>Sign In</ThemedText>
           <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
-            أدخل بياناتك للمتابعة
+            Enter your credentials to continue
           </ThemedText>
         </View>
 
@@ -77,8 +77,9 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
 
         <View style={styles.form}>
           <View style={styles.inputGroup}>
-            <ThemedText style={styles.label}>البريد الإلكتروني</ThemedText>
+            <ThemedText style={styles.label}>Email</ThemedText>
             <View style={[styles.inputContainer, { backgroundColor: isDark ? "#3D252B" : "#FFF", borderColor: theme.border }]}>
+              <Feather name="mail" size={20} color={theme.textSecondary} />
               <TextInput
                 style={[styles.input, { color: theme.text }]}
                 placeholder="example@email.com"
@@ -88,28 +89,25 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                textAlign="right"
               />
-              <Feather name="mail" size={20} color={theme.textSecondary} />
             </View>
           </View>
 
           <View style={styles.inputGroup}>
-            <ThemedText style={styles.label}>كلمة المرور</ThemedText>
+            <ThemedText style={styles.label}>Password</ThemedText>
             <View style={[styles.inputContainer, { backgroundColor: isDark ? "#3D252B" : "#FFF", borderColor: theme.border }]}>
-              <Pressable onPress={() => setShowPassword(!showPassword)}>
-                <Feather name={showPassword ? "eye" : "eye-off"} size={20} color={theme.textSecondary} />
-              </Pressable>
+              <Feather name="lock" size={20} color={theme.textSecondary} />
               <TextInput
                 style={[styles.input, { color: theme.text }]}
-                placeholder="أدخل كلمة المرور"
+                placeholder="Enter your password"
                 placeholderTextColor={theme.textSecondary}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
-                textAlign="right"
               />
-              <Feather name="lock" size={20} color={theme.textSecondary} />
+              <Pressable onPress={() => setShowPassword(!showPassword)}>
+                <Feather name={showPassword ? "eye" : "eye-off"} size={20} color={theme.textSecondary} />
+              </Pressable>
             </View>
           </View>
 
@@ -121,15 +119,15 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
             {isLoading ? (
               <ActivityIndicator color="#FFF" />
             ) : (
-              <ThemedText style={styles.buttonText}>دخول</ThemedText>
+              <ThemedText style={styles.buttonText}>Sign In</ThemedText>
             )}
           </Pressable>
 
           <View style={styles.footer}>
+            <ThemedText style={{ color: theme.textSecondary }}>Don't have an account? </ThemedText>
             <Pressable onPress={navigateToRegister}>
-              <ThemedText style={[styles.linkText, { color: "#781727" }]}>إنشاء حساب جديد</ThemedText>
+              <ThemedText style={[styles.linkText, { color: "#781727" }]}>Create Account</ThemedText>
             </Pressable>
-            <ThemedText style={{ color: theme.textSecondary }}>ليس لديك حساب؟ </ThemedText>
           </View>
         </View>
       </View>
@@ -168,7 +166,6 @@ const styles = StyleSheet.create({
   errorContainer: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "flex-end",
     gap: Spacing.sm,
     padding: Spacing.md,
     borderRadius: BorderRadius.sm,
@@ -186,7 +183,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: Typography.small.fontSize,
     fontWeight: "500",
-    textAlign: "right",
   },
   inputContainer: {
     flexDirection: "row",

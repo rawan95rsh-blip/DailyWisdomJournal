@@ -29,19 +29,19 @@ export function TopBar({ onLogout }: TopBarProps) {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + Spacing.sm, backgroundColor: isDark ? "#2D1A1F" : "#EFD4C4" }]}>
-      <Pressable onPress={handleLogout} style={styles.logoutButton}>
-        <Feather name="log-out" size={20} color={theme.textSecondary} />
-      </Pressable>
-
       <View style={styles.userInfo}>
-        <View style={styles.textContainer}>
-          <ThemedText style={styles.greeting}>مرحباً</ThemedText>
-          <ThemedText style={styles.userName}>{user.fullName}</ThemedText>
-        </View>
         <View style={[styles.avatar, { backgroundColor: isDark ? "#4D3038" : "#E2B3C2" }]}>
           <Feather name="user" size={20} color={isDark ? "#E2B3C2" : "#4E0714"} />
         </View>
+        <View style={styles.textContainer}>
+          <ThemedText style={styles.greeting}>Welcome</ThemedText>
+          <ThemedText style={styles.userName}>{user.fullName}</ThemedText>
+        </View>
       </View>
+
+      <Pressable onPress={handleLogout} style={styles.logoutButton}>
+        <Feather name="log-out" size={20} color={theme.textSecondary} />
+      </Pressable>
     </View>
   );
 }
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   textContainer: {
-    alignItems: "flex-end",
+    alignItems: "flex-start",
   },
   greeting: {
     fontSize: Typography.small.fontSize,

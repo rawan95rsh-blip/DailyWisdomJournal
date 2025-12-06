@@ -32,40 +32,40 @@ type ExerciseOption = {
 };
 
 const exerciseOptions: ExerciseOption[] = [
-  { name: "المشي الصباحي", icon: "sunrise", duration: "30 دقيقة", category: "كارديو" },
-  { name: "المشي المسائي", icon: "moon", duration: "30 دقيقة", category: "كارديو" },
-  { name: "الجري", icon: "wind", duration: "20 دقيقة", category: "كارديو" },
-  { name: "ركوب الدراجة", icon: "navigation", duration: "30 دقيقة", category: "كارديو" },
-  { name: "السباحة", icon: "droplet", duration: "45 دقيقة", category: "كارديو" },
-  { name: "نط الحبل", icon: "repeat", duration: "15 دقيقة", category: "كارديو" },
-  { name: "تمارين الإطالة", icon: "activity", duration: "15 دقيقة", category: "مرونة" },
-  { name: "اليوغا", icon: "feather", duration: "30 دقيقة", category: "مرونة" },
-  { name: "التأمل والتنفس", icon: "heart", duration: "10 دقيقة", category: "مرونة" },
-  { name: "تمارين القوة", icon: "zap", duration: "30 دقيقة", category: "قوة" },
-  { name: "تمارين البطن", icon: "target", duration: "15 دقيقة", category: "قوة" },
-  { name: "تمارين الذراعين", icon: "shield", duration: "20 دقيقة", category: "قوة" },
-  { name: "تمارين الأرجل", icon: "trending-up", duration: "25 دقيقة", category: "قوة" },
-  { name: "الضغط", icon: "chevrons-down", duration: "10 دقيقة", category: "قوة" },
-  { name: "السكوات", icon: "arrow-down", duration: "10 دقيقة", category: "قوة" },
-  { name: "البلانك", icon: "minus", duration: "5 دقيقة", category: "قوة" },
-  { name: "صعود الدرج", icon: "trending-up", duration: "15 دقيقة", category: "كارديو" },
-  { name: "كرة القدم", icon: "circle", duration: "60 دقيقة", category: "رياضة" },
-  { name: "كرة السلة", icon: "circle", duration: "45 دقيقة", category: "رياضة" },
-  { name: "التنس", icon: "disc", duration: "45 دقيقة", category: "رياضة" },
+  { name: "Morning Walk", icon: "sunrise", duration: "30 min", category: "Cardio" },
+  { name: "Evening Walk", icon: "moon", duration: "30 min", category: "Cardio" },
+  { name: "Running", icon: "wind", duration: "20 min", category: "Cardio" },
+  { name: "Cycling", icon: "navigation", duration: "30 min", category: "Cardio" },
+  { name: "Swimming", icon: "droplet", duration: "45 min", category: "Cardio" },
+  { name: "Jump Rope", icon: "repeat", duration: "15 min", category: "Cardio" },
+  { name: "Stretching", icon: "activity", duration: "15 min", category: "Flexibility" },
+  { name: "Yoga", icon: "feather", duration: "30 min", category: "Flexibility" },
+  { name: "Breathing", icon: "heart", duration: "10 min", category: "Flexibility" },
+  { name: "Strength Training", icon: "zap", duration: "30 min", category: "Strength" },
+  { name: "Abs Workout", icon: "target", duration: "15 min", category: "Strength" },
+  { name: "Arm Workout", icon: "shield", duration: "20 min", category: "Strength" },
+  { name: "Leg Workout", icon: "trending-up", duration: "25 min", category: "Strength" },
+  { name: "Push-ups", icon: "chevrons-down", duration: "10 min", category: "Strength" },
+  { name: "Squats", icon: "arrow-down", duration: "10 min", category: "Strength" },
+  { name: "Plank", icon: "minus", duration: "5 min", category: "Strength" },
+  { name: "Stair Climbing", icon: "trending-up", duration: "15 min", category: "Cardio" },
+  { name: "Football", icon: "circle", duration: "60 min", category: "Sports" },
+  { name: "Basketball", icon: "circle", duration: "45 min", category: "Sports" },
+  { name: "Tennis", icon: "disc", duration: "45 min", category: "Sports" },
 ];
 
-const categories = ["الكل", "كارديو", "قوة", "مرونة", "رياضة"];
+const categories = ["All", "Cardio", "Strength", "Flexibility", "Sports"];
 
 export default function ExerciseScreen() {
   const { theme, isDark } = useTheme();
   const [exercises, setExercises] = useState<ExerciseItem[]>([
-    { id: "1", name: "المشي الصباحي", duration: "30 دقيقة", completed: false, icon: "sunrise" },
-    { id: "2", name: "تمارين الإطالة", duration: "15 دقيقة", completed: true, icon: "activity" },
-    { id: "3", name: "تمارين القوة", duration: "20 دقيقة", completed: false, icon: "zap" },
-    { id: "4", name: "المشي المسائي", duration: "20 دقيقة", completed: false, icon: "moon" },
+    { id: "1", name: "Morning Walk", duration: "30 min", completed: false, icon: "sunrise" },
+    { id: "2", name: "Stretching", duration: "15 min", completed: true, icon: "activity" },
+    { id: "3", name: "Strength Training", duration: "20 min", completed: false, icon: "zap" },
+    { id: "4", name: "Evening Walk", duration: "20 min", completed: false, icon: "moon" },
   ]);
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState("الكل");
+  const [selectedCategory, setSelectedCategory] = useState("All");
 
   const titleProgress = useSharedValue(0);
 
@@ -93,7 +93,7 @@ export default function ExerciseScreen() {
     setModalVisible(false);
   };
 
-  const filteredOptions = selectedCategory === "الكل" 
+  const filteredOptions = selectedCategory === "All" 
     ? exerciseOptions 
     : exerciseOptions.filter(o => o.category === selectedCategory);
 
@@ -107,7 +107,7 @@ export default function ExerciseScreen() {
         contentContainerStyle={styles.container}
       >
         <View style={styles.header}>
-          <ThemedText style={styles.title}>التمارين اليومية</ThemedText>
+          <ThemedText style={styles.title}>Daily Exercises</ThemedText>
           <Pressable
             style={[styles.addButton, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}
             onPress={() => {
@@ -121,7 +121,7 @@ export default function ExerciseScreen() {
         
         <View style={[styles.summaryCard, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }]}>
           <ThemedText style={styles.summaryText}>
-            {completedCount} من {exercises.length} تمارين مكتملة
+            {completedCount} of {exercises.length} exercises completed
           </ThemedText>
           <View style={[styles.progressContainer, { backgroundColor: theme.backgroundTertiary }]}>
             <View 
@@ -157,7 +157,7 @@ export default function ExerciseScreen() {
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: isDark ? Colors.dark.backgroundSecondary : Colors.light.backgroundSecondary }]}>
             <View style={styles.modalHeader}>
-              <ThemedText style={styles.modalTitle}>إضافة تمرين</ThemedText>
+              <ThemedText style={styles.modalTitle}>Add Exercise</ThemedText>
               <Pressable onPress={() => setModalVisible(false)} style={styles.closeButton}>
                 <Feather name="x" size={24} color={theme.text} />
               </Pressable>
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.sm,
     alignItems: "center",
     justifyContent: "center",
-    marginLeft: Spacing.md,
+    marginRight: Spacing.md,
   },
   cardContent: {
     flex: 1,
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.full,
-    marginLeft: Spacing.sm,
+    marginRight: Spacing.sm,
   },
   categoryText: {
     fontSize: Typography.small.fontSize,
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
-    marginLeft: Spacing.md,
+    marginRight: Spacing.md,
   },
   optionInfo: {
     flex: 1,
