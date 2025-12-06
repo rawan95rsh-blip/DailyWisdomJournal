@@ -1,9 +1,14 @@
 import React, { useState } from "react";
-import { StyleSheet, View, TextInput, Pressable, Image, Switch } from "react-native";
+import { StyleSheet, View, Pressable, Switch } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { CommonActions } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
+import Animated, {
+  useAnimatedStyle,
+  withSpring,
+  useSharedValue,
+} from "react-native-reanimated";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { FloatingHomeButton } from "@/components/FloatingHomeButton";
@@ -16,11 +21,63 @@ type ProfileScreenProps = {
   navigation: NativeStackNavigationProp<ProfileStackParamList, "Profile">;
 };
 
-const avatars = [
-  require("../assets/avatars/avatar1.png"),
-  require("../assets/avatars/avatar2.png"),
-  require("../assets/avatars/avatar3.png"),
+const avatarOptions = [
+  { icon: "user", bg: "#E2B3C2", color: "#4E0714" },
+  { icon: "heart", bg: "#AC5B67", color: "#FFFFFF" },
+  { icon: "star", bg: "#FFD700", color: "#4E0714" },
+  { icon: "sun", bg: "#EFD4C4", color: "#781727" },
+  { icon: "moon", bg: "#4E0714", color: "#E2B3C2" },
+  { icon: "feather", bg: "#781727", color: "#FFFFFF" },
 ];
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+type AvatarOptionProps = {
+  option: typeof avatarOptions[0];
+  index: number;
+  isSelected: boolean;
+  onSelect: () => void;
+  isDark: boolean;
+};
+
+function AvatarOption({ option, index, isSelected, onSelect, isDark }: AvatarOptionProps) {
+  const scale = useSharedValue(1);
+
+  const handlePress = () => {
+    scale.value = withSpring(0.9, { damping: 10 }, () => {
+      scale.value = withSpring(1, { damping: 8 });
+    });
+    onSelect();
+  };
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  return (
+    <AnimatedPressable
+      style={[
+        styles.avatarOption,
+        {
+          backgroundColor: option.bg,
+          borderColor: isSelected
+            ? (isDark ? Colors.dark.primary : Colors.light.primaryDark)
+            : "transparent",
+          borderWidth: isSelected ? 3 : 0,
+        },
+        animatedStyle,
+      ]}
+      onPress={handlePress}
+    >
+      <Feather name={option.icon as any} size={28} color={option.color} />
+      {isSelected ? (
+        <View style={styles.selectedBadge}>
+          <Feather name="check" size={12} color="#FFFFFF" />
+        </View>
+      ) : null}
+    </AnimatedPressable>
+  );
+}
 
 export default function ProfileScreen({ navigation }: ProfileScreenProps) {
   const { theme, isDark } = useTheme();
@@ -56,6 +113,8 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
     );
   };
 
+  const selectedAvatarOption = avatarOptions[selectedAvatar];
+
   const stats = [
     { label: "Streak Days", value: "12", icon: "zap" },
     { label: "Weekly Tasks", value: "45", icon: "check-circle" },
@@ -67,8 +126,8 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
       <ScreenScrollView contentContainerStyle={styles.scrollContent}>
         <View style={[styles.welcomeSection, { backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryLight }]}>
           <View style={styles.welcomeContent}>
-            <View style={[styles.welcomeAvatar, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
-              <Feather name="user" size={28} color="#FFFFFF" />
+            <View style={[styles.welcomeAvatar, { backgroundColor: selectedAvatarOption.bg }]}>
+              <Feather name={selectedAvatarOption.icon as any} size={28} color={selectedAvatarOption.color} />
             </View>
             <View style={styles.welcomeText}>
               <ThemedText style={[styles.welcomeLabel, { color: theme.textSecondary }]}>Welcome</ThemedText>
@@ -87,26 +146,15 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
         <View style={styles.avatarSection}>
           <ThemedText style={styles.sectionTitle}>Choose Avatar</ThemedText>
           <View style={styles.avatarGrid}>
-            {avatars.map((avatar, index) => (
-              <Pressable
+            {avatarOptions.map((option, index) => (
+              <AvatarOption
                 key={index}
-                style={({ pressed }) => [
-                  styles.avatarOption,
-                  {
-                    borderColor:
-                      selectedAvatar === index
-                        ? isDark
-                          ? Colors.dark.primary
-                          : Colors.light.primary
-                        : theme.border,
-                    borderWidth: selectedAvatar === index ? 3 : 1,
-                    opacity: pressed ? 0.7 : 1,
-                  },
-                ]}
-                onPress={() => selectAvatar(index)}
-              >
-                <Image source={avatar} style={styles.avatarImage} />
-              </Pressable>
+                option={option}
+                index={index}
+                isSelected={selectedAvatar === index}
+                onSelect={() => selectAvatar(index)}
+                isDark={isDark}
+              />
             ))}
           </View>
         </View>
@@ -307,18 +355,30 @@ const styles = StyleSheet.create({
   },
   avatarGrid: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "center",
-    gap: Spacing.lg,
+    gap: Spacing.md,
   },
   avatarOption: {
-    width: 80,
-    height: 80,
-    borderRadius: BorderRadius.md,
-    overflow: "hidden",
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
   },
-  avatarImage: {
-    width: "100%",
-    height: "100%",
+  selectedBadge: {
+    position: "absolute",
+    bottom: -2,
+    right: -2,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: "#4E0714",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
   },
   statsSection: {
     marginBottom: Spacing["2xl"],
