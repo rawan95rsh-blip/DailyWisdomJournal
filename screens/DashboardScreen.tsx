@@ -33,10 +33,10 @@ const menuItems = [
   { id: "quran", title: "Quran", icon: "book", color: "#FFFFFF", bgColor: "#4E0714" },
   { id: "lessons", title: "Lessons", icon: "headphones", color: "#4E0714", bgColor: "#E2B3C2" },
   { id: "reading", title: "Reading", icon: "bookmark", color: "#FFFFFF", bgColor: "#781727" },
-  { id: "exercise", title: "Exercise", icon: "heart", color: "#781727", bgColor: "#EFD4C4" },
+  { id: "exercise", title: "Exercise", icon: "heart", color: "#4E0714", bgColor: "#EFD4C4" },
   { id: "nutrition", title: "Nutrition", icon: "sun", color: "#FFFFFF", bgColor: "#AC5B67" },
   { id: "budget", title: "Budget", icon: "credit-card", color: "#4E0714", bgColor: "#E2B3C2" },
-  { id: "profile", title: "Profile", icon: "smile", color: "#FFFFFF", bgColor: "#781727" },
+  { id: "profile", title: "Profile", icon: "smile", color: "#FFFFFF", bgColor: "#4E0714" },
 ];
 
 type MenuIconProps = {
@@ -190,20 +190,20 @@ const styles = StyleSheet.create({
   },
   iconContainer: {
     alignItems: "center",
-    width: 90,
+    width: 100,
   },
   menuItem: {
-    width: 78,
-    height: 78,
+    width: 80,
+    height: 80,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: Spacing.xs,
+    marginBottom: Spacing.sm,
   },
   glowOuter: {
     position: "absolute",
-    width: 76,
-    height: 76,
-    borderRadius: 22,
+    width: 80,
+    height: 80,
+    borderRadius: 26,
     ...Platform.select({
       ios: {
         shadowOffset: { width: 0, height: 0 },
@@ -220,9 +220,9 @@ const styles = StyleSheet.create({
   },
   glowInner: {
     position: "absolute",
-    width: 72,
-    height: 72,
-    borderRadius: 21,
+    width: 76,
+    height: 76,
+    borderRadius: 25,
     ...Platform.select({
       ios: {
         shadowOffset: { width: 0, height: 0 },
@@ -238,25 +238,23 @@ const styles = StyleSheet.create({
     }),
   },
   iconCircle: {
-    width: 70,
-    height: 70,
-    borderRadius: 20,
+    width: 72,
+    height: 72,
+    borderRadius: 24,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.2)",
     ...Platform.select({
       ios: {
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.25,
-        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 8,
       },
       android: {
-        elevation: 8,
+        elevation: 6,
       },
       web: {
-        boxShadow: "0 6px 20px rgba(0,0,0,0.25)",
+        boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
       },
     }),
   },
