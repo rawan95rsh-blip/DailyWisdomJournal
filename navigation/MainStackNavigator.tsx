@@ -4,12 +4,9 @@ import { I18nManager } from "react-native";
 import DashboardScreen from "@/screens/DashboardScreen";
 import WorshipScreen from "@/screens/WorshipScreen";
 import QuranScreen from "@/screens/QuranScreen";
-import NutritionScreen from "@/screens/NutritionScreen";
 import ProfileScreen from "@/screens/ProfileScreen";
 import ReadingScreen from "@/screens/ReadingScreen";
 import ExerciseScreen from "@/screens/ExerciseScreen";
-import LessonsScreen from "@/screens/LessonsScreen";
-import BudgetScreen from "@/screens/BudgetScreen";
 import LoginScreen from "@/screens/LoginScreen";
 import RegisterScreen from "@/screens/RegisterScreen";
 import { useAuth } from "@/contexts/AuthContext";
@@ -23,12 +20,9 @@ export type MainStackParamList = {
   Dashboard: undefined;
   Worship: undefined;
   Quran: undefined;
-  Nutrition: undefined;
   Profile: undefined;
   Reading: undefined;
   Exercise: undefined;
-  Lessons: undefined;
-  Budget: undefined;
 };
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
@@ -68,10 +62,6 @@ export default function MainStackNavigator() {
         component={QuranScreen}
       />
       <Stack.Screen
-        name="Nutrition"
-        component={NutritionScreen}
-      />
-      <Stack.Screen
         name="Profile"
         component={ProfileScreen}
       />
@@ -82,14 +72,6 @@ export default function MainStackNavigator() {
       <Stack.Screen
         name="Exercise"
         component={ExerciseScreen}
-      />
-      <Stack.Screen
-        name="Lessons"
-        component={LessonsScreen}
-      />
-      <Stack.Screen
-        name="Budget"
-        component={BudgetScreen}
       />
     </Stack.Navigator>
   );

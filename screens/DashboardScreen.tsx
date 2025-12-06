@@ -31,11 +31,8 @@ type DashboardScreenProps = {
 
 const menuItems = [
   { id: "quran", title: "Quran", icon: "book", color: "#FFFFFF", bgColor: "#4E0714" },
-  { id: "lessons", title: "Lessons", icon: "headphones", color: "#4E0714", bgColor: "#E2B3C2" },
   { id: "reading", title: "Reading", icon: "bookmark", color: "#FFFFFF", bgColor: "#781727" },
   { id: "exercise", title: "Exercise", icon: "heart", color: "#4E0714", bgColor: "#EFD4C4" },
-  { id: "nutrition", title: "Nutrition", icon: "sun", color: "#FFFFFF", bgColor: "#AC5B67" },
-  { id: "budget", title: "Budget", icon: "credit-card", color: "#4E0714", bgColor: "#E2B3C2" },
   { id: "profile", title: "Profile", icon: "smile", color: "#FFFFFF", bgColor: "#4E0714" },
 ];
 

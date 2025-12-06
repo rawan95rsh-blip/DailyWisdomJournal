@@ -6,7 +6,6 @@ import { Platform, StyleSheet, I18nManager } from "react-native";
 import DashboardScreen from "@/screens/DashboardScreen";
 import WorshipScreen from "@/screens/WorshipScreen";
 import QuranScreen from "@/screens/QuranScreen";
-import NutritionScreen from "@/screens/NutritionScreen";
 import ProfileStackNavigator from "@/navigation/ProfileStackNavigator";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -15,7 +14,6 @@ I18nManager.forceRTL(true);
 
 export type MainTabParamList = {
   ProfileTab: undefined;
-  NutritionTab: undefined;
   DashboardTab: undefined;
   QuranTab: undefined;
   WorshipTab: undefined;
@@ -70,16 +68,6 @@ export default function MainTabNavigator() {
             <Feather name="user" size={size} color={color} />
           ),
           headerShown: false,
-        }}
-      />
-      <Tab.Screen
-        name="NutritionTab"
-        component={NutritionScreen}
-        options={{
-          title: "التغذية",
-          tabBarIcon: ({ color, size }) => (
-            <Feather name="coffee" size={size} color={color} />
-          ),
         }}
       />
       <Tab.Screen
