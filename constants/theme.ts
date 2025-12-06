@@ -36,10 +36,10 @@ export const Colors = {
     link: pinkPearl,
     success: "#8AAF8A",
     border: antiqueRuby,
-    backgroundRoot: "#2D1A1F",
-    backgroundDefault: "#3D252B",
-    backgroundSecondary: "#4D3038",
-    backgroundTertiary: "#5D3B42",
+    backgroundRoot: darkScarlet,
+    backgroundDefault: "#5C1A24",
+    backgroundSecondary: "#6D2530",
+    backgroundTertiary: "#7E303C",
   },
 };
 
