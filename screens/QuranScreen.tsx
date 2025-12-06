@@ -14,7 +14,9 @@ import Animated, {
   withRepeat,
   withSequence,
   withTiming,
+  withDelay,
   interpolate,
+  interpolateColor,
   Easing,
 } from "react-native-reanimated";
 
@@ -61,15 +63,33 @@ type CounterCircleProps = {
 };
 
 function CounterCircle({ count, maxCount, onPress, onLongPress, theme, isDark }: CounterCircleProps) {
-  const glowPulse = useSharedValue(0);
+  const pulseAnim = useSharedValue(1);
+  const glowAnim = useSharedValue(0);
   const scaleAnim = useSharedValue(1);
   const rotateAnim = useSharedValue(0);
+  const ringRotate = useSharedValue(0);
+  const sparkleAnim = useSharedValue(0);
 
   useEffect(() => {
-    glowPulse.value = withRepeat(
+    glowAnim.value = withRepeat(
       withSequence(
-        withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.ease) })
+        withTiming(1, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0, { duration: 2000, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      false
+    );
+
+    ringRotate.value = withRepeat(
+      withTiming(360, { duration: 20000, easing: Easing.linear }),
+      -1,
+      false
+    );
+
+    pulseAnim.value = withRepeat(
+      withSequence(
+        withTiming(1.03, { duration: 1500, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.ease) })
       ),
       -1,
       false
@@ -78,96 +98,147 @@ function CounterCircle({ count, maxCount, onPress, onLongPress, theme, isDark }:
 
   const handlePress = () => {
     scaleAnim.value = withSequence(
-      withSpring(1.15, { damping: 8, stiffness: 400 }),
-      withSpring(1, { damping: 10 })
+      withSpring(0.9, { damping: 10, stiffness: 500 }),
+      withSpring(1.2, { damping: 8, stiffness: 300 }),
+      withSpring(1, { damping: 12 })
     );
+
     rotateAnim.value = withSequence(
-      withSpring(5, { damping: 8 }),
-      withSpring(-5, { damping: 8 }),
+      withSpring(8, { damping: 6 }),
+      withSpring(-8, { damping: 6 }),
+      withSpring(4, { damping: 8 }),
       withSpring(0, { damping: 10 })
     );
+
+    sparkleAnim.value = 0;
+    sparkleAnim.value = withSequence(
+      withTiming(1, { duration: 300 }),
+      withDelay(200, withTiming(0, { duration: 300 }))
+    );
+
     onPress();
   };
 
-  const glowStyle = useAnimatedStyle(() => ({
-    shadowOpacity: interpolate(glowPulse.value, [0, 1], [0.3, 0.8]),
-    shadowRadius: interpolate(glowPulse.value, [0, 1], [10, 25]),
+  const progress = count / maxCount;
+  const isComplete = count >= maxCount;
+
+  const outerRingStyle = useAnimatedStyle(() => ({
+    transform: [
+      { rotate: `${ringRotate.value}deg` },
+      { scale: pulseAnim.value },
+    ],
   }));
 
-  const circleStyle = useAnimatedStyle(() => ({
+  const innerCircleStyle = useAnimatedStyle(() => ({
     transform: [
       { scale: scaleAnim.value },
       { rotate: `${rotateAnim.value}deg` },
     ],
   }));
 
-  const progress = (count / maxCount) * 100;
-  const isComplete = count >= maxCount;
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(glowAnim.value, [0, 1], [0.4, 1]),
+    transform: [{ scale: interpolate(glowAnim.value, [0, 1], [1, 1.15]) }],
+  }));
+
+  const sparkleStyle = useAnimatedStyle(() => ({
+    opacity: sparkleAnim.value,
+    transform: [{ scale: interpolate(sparkleAnim.value, [0, 1], [0.5, 1.5]) }],
+  }));
+
+  const progressColorStyle = useAnimatedStyle(() => {
+    const colorProgress = progress;
+    const bgColor = interpolateColor(
+      colorProgress,
+      [0, 0.5, 1],
+      isDark 
+        ? ['#3D252B', '#4A2040', '#5D3060'] 
+        : ['#F5E6E8', '#F0D0E0', '#E8C0D8']
+    );
+    return { backgroundColor: bgColor };
+  });
 
   return (
-    <AnimatedPressable
-      style={[
-        styles.counterContainer,
-        {
-          backgroundColor: isDark ? "#3D252B" : Colors.light.primaryLight,
-          borderColor: isDark ? Colors.dark.primary : Colors.light.primaryDark,
-        },
-      ]}
+    <Pressable
+      style={styles.counterWrapper}
       onPress={handlePress}
       onLongPress={onLongPress}
     >
-      <View style={styles.counterContent}>
-        <ThemedText style={styles.counterLabel}>Repetition</ThemedText>
-        <ThemedText style={[styles.counterHint, { color: theme.textSecondary }]}>
-          Tap to count, hold to reset
-        </ThemedText>
-        {isComplete ? (
-          <View style={styles.completeTag}>
-            <Feather name="award" size={14} color="#FFD700" />
-            <ThemedText style={styles.completeText}>Complete!</ThemedText>
-          </View>
-        ) : null}
-      </View>
+      <Animated.View style={[styles.counterCard, progressColorStyle]}>
+        <View style={styles.counterLeft}>
+          <ThemedText style={styles.counterLabel}>Repetition</ThemedText>
+          <ThemedText style={[styles.counterHint, { color: theme.textSecondary }]}>
+            Tap to count, hold to reset
+          </ThemedText>
+          {isComplete ? (
+            <View style={styles.completeTag}>
+              <Feather name="award" size={16} color="#FFD700" />
+              <ThemedText style={styles.completeText}>Completed!</ThemedText>
+            </View>
+          ) : null}
+        </View>
 
-      <Animated.View
-        style={[
-          styles.counterCircleOuter,
-          {
-            shadowColor: isDark ? "#E2B3C2" : "#AC5B67",
-          },
-          glowStyle,
-        ]}
-      >
-        <Animated.View
-          style={[
-            styles.counterCircle,
-            {
-              borderColor: isComplete ? "#FFD700" : (isDark ? Colors.dark.primary : Colors.light.primaryDark),
-              backgroundColor: isDark ? "#2D1A1F" : "#FFF",
-            },
-            circleStyle,
-          ]}
-        >
-          <View
+        <View style={styles.circleContainer}>
+          <Animated.View style={[styles.glowRing, glowStyle]}>
+            <View style={[styles.glowInner, { backgroundColor: isDark ? '#E2B3C2' : '#AC5B67' }]} />
+          </Animated.View>
+
+          <Animated.View style={[styles.outerRing, outerRingStyle]}>
+            <View style={[styles.ringSegment, styles.ringSegment1, { opacity: progress > 0 ? 1 : 0.2 }]} />
+            <View style={[styles.ringSegment, styles.ringSegment2, { opacity: progress > 0.25 ? 1 : 0.2 }]} />
+            <View style={[styles.ringSegment, styles.ringSegment3, { opacity: progress > 0.5 ? 1 : 0.2 }]} />
+            <View style={[styles.ringSegment, styles.ringSegment4, { opacity: progress > 0.75 ? 1 : 0.2 }]} />
+          </Animated.View>
+
+          <Animated.View
             style={[
-              styles.counterFill,
+              styles.innerCircle,
               {
-                backgroundColor: isComplete ? "#FFD700" : (isDark ? Colors.dark.primary : Colors.light.primaryDark),
-                height: `${progress}%`,
+                backgroundColor: isDark ? '#2D1A1F' : '#FFF',
+                borderColor: isComplete ? '#FFD700' : (isDark ? Colors.dark.primary : Colors.light.primaryDark),
               },
+              innerCircleStyle,
             ]}
-          />
-          <View style={styles.counterTextContainer}>
-            <ThemedText style={[styles.counterText, isComplete && styles.counterTextComplete]}>
+          >
+            <View
+              style={[
+                styles.fillProgress,
+                {
+                  height: `${progress * 100}%`,
+                  backgroundColor: isComplete 
+                    ? 'rgba(255, 215, 0, 0.3)' 
+                    : (isDark ? 'rgba(226, 179, 194, 0.3)' : 'rgba(172, 91, 103, 0.2)'),
+                },
+              ]}
+            />
+            <ThemedText style={[styles.countText, isComplete && { color: '#FFD700' }]}>
               {count}
             </ThemedText>
-            <ThemedText style={[styles.counterMax, { color: theme.textSecondary }]}>
-              /{maxCount}
+            <ThemedText style={[styles.maxText, { color: theme.textSecondary }]}>
+              of {maxCount}
             </ThemedText>
-          </View>
-        </Animated.View>
+          </Animated.View>
+
+          <Animated.View style={[styles.sparkleContainer, sparkleStyle]}>
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
+              <View
+                key={angle}
+                style={[
+                  styles.sparkle,
+                  {
+                    transform: [
+                      { rotate: `${angle}deg` },
+                      { translateY: -55 },
+                    ],
+                    backgroundColor: isComplete ? '#FFD700' : (isDark ? '#E2B3C2' : '#AC5B67'),
+                  },
+                ]}
+              />
+            ))}
+          </Animated.View>
+        </View>
       </Animated.View>
-    </AnimatedPressable>
+    </Pressable>
   );
 }
 
@@ -466,16 +537,17 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xl,
     textAlign: "center",
   },
-  counterContainer: {
+  counterWrapper: {
+    marginBottom: Spacing.lg,
+  },
+  counterCard: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     padding: Spacing.lg,
     borderRadius: BorderRadius.lg,
-    borderWidth: 2,
-    marginBottom: Spacing.lg,
   },
-  counterContent: {
+  counterLeft: {
     flex: 1,
   },
   counterLabel: {
@@ -490,18 +562,68 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.xs,
-    marginTop: Spacing.sm,
+    marginTop: Spacing.md,
   },
   completeText: {
-    fontSize: Typography.small.fontSize,
-    fontWeight: "600",
+    fontSize: Typography.body.fontSize,
+    fontWeight: "700",
     color: "#FFD700",
   },
-  counterCircleOuter: {
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 10,
+  circleContainer: {
+    width: 110,
+    height: 110,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  counterCircle: {
+  glowRing: {
+    position: "absolute",
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  glowInner: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    opacity: 0.3,
+  },
+  outerRing: {
+    position: "absolute",
+    width: 100,
+    height: 100,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ringSegment: {
+    position: "absolute",
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#E2B3C2",
+  },
+  ringSegment1: {
+    top: 0,
+    left: "50%",
+    marginLeft: -4,
+  },
+  ringSegment2: {
+    right: 0,
+    top: "50%",
+    marginTop: -4,
+  },
+  ringSegment3: {
+    bottom: 0,
+    left: "50%",
+    marginLeft: -4,
+  },
+  ringSegment4: {
+    left: 0,
+    top: "50%",
+    marginTop: -4,
+  },
+  innerCircle: {
     width: 90,
     height: 90,
     borderRadius: 45,
@@ -509,28 +631,33 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
-    position: "relative",
   },
-  counterFill: {
+  fillProgress: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    opacity: 0.4,
   },
-  counterTextContainer: {
-    alignItems: "center",
+  countText: {
+    fontSize: 32,
+    fontWeight: "800",
   },
-  counterText: {
-    fontSize: 28,
-    fontWeight: "700",
-  },
-  counterTextComplete: {
-    color: "#FFD700",
-  },
-  counterMax: {
+  maxText: {
     fontSize: 12,
-    marginTop: -4,
+    marginTop: -2,
+  },
+  sparkleContainer: {
+    position: "absolute",
+    width: 110,
+    height: 110,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sparkle: {
+    position: "absolute",
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   summaryCard: {
     padding: Spacing.lg,
