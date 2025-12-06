@@ -1,14 +1,20 @@
 import React from "react";
-import { View, StyleSheet, Image, Platform } from "react-native";
+import { View, StyleSheet, Image, Platform, Text } from "react-native";
 
-import { ThemedText } from "@/components/ThemedText";
 import { Spacing, Colors } from "@/constants/theme";
+import { useTheme } from "@/contexts/ThemeContext";
 
 interface HeaderTitleProps {
   title: string;
 }
 
 export function HeaderTitle({ title }: HeaderTitleProps) {
+  const { theme } = useTheme();
+  
+  const webGlowStyle = Platform.OS === 'web' ? {
+    textShadow: `0 0 10px ${Colors.light.primaryLight}, 0 0 20px ${Colors.light.primaryLight}, 0 0 30px ${Colors.light.primary}`,
+  } : {};
+
   return (
     <View style={styles.container}>
       <Image
@@ -16,7 +22,15 @@ export function HeaderTitle({ title }: HeaderTitleProps) {
         style={styles.icon}
         resizeMode="contain"
       />
-      <ThemedText style={styles.title}>{title}</ThemedText>
+      <Text 
+        style={[
+          styles.title, 
+          { color: theme.text },
+          webGlowStyle
+        ]}
+      >
+        {title}
+      </Text>
     </View>
   );
 }
@@ -34,16 +48,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 26,
-    fontWeight: "600",
+    fontWeight: "700",
     fontStyle: "italic",
-    letterSpacing: 2,
+    letterSpacing: 3,
     textShadowColor: Colors.light.primaryLight,
     textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 12,
-    ...Platform.select({
-      web: {
-        textShadow: `0 0 8px ${Colors.light.primaryLight}, 0 0 16px ${Colors.light.primaryLight}, 0 0 24px ${Colors.light.primary}`,
-      },
-    }),
+    textShadowRadius: 15,
   },
 });

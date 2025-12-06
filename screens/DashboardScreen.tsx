@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, StyleSheet, Pressable, Platform } from "react-native";
+import { View, StyleSheet, Pressable, Platform, Text } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "@/navigation/MainStackNavigator";
@@ -8,7 +8,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
-import { Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius, Colors } from "@/constants/theme";
 import * as Haptics from "expo-haptics";
 import Animated, {
   useSharedValue,
@@ -113,13 +113,17 @@ function MenuIcon({ item, index, isDark, onPress }: MenuIconProps) {
 }
 
 export default function DashboardScreen({ navigation }: DashboardScreenProps) {
-  const { isDark } = useTheme();
+  const { isDark, theme } = useTheme();
   const { user } = useAuth();
 
   const handleNavigate = (screen: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     navigation.navigate(screen as keyof MainStackParamList);
   };
+
+  const glowTextStyle = Platform.OS === 'web' ? {
+    textShadow: `0 0 15px ${Colors.light.primaryLight}, 0 0 30px ${Colors.light.primaryLight}, 0 0 45px ${Colors.light.primary}`,
+  } : {};
 
   return (
     <ThemedView style={styles.rootContainer}>
@@ -128,7 +132,7 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
         contentContainerStyle={styles.container}
       >
         <View style={styles.headerContainer}>
-          <ThemedText style={styles.appTitle}>{user?.fullName || "Welcome"}</ThemedText>
+          <Text style={[styles.appTitle, { color: theme.text }, glowTextStyle]}>{user?.fullName || "Welcome"}</Text>
           <ThemedText style={[styles.appSubtitle, { opacity: 0.6 }]}>Daily Organizer</ThemedText>
         </View>
 
@@ -165,10 +169,13 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xl,
   },
   appTitle: {
-    fontSize: 38,
-    fontWeight: "400",
-    letterSpacing: 2,
+    fontSize: 42,
+    fontWeight: "600",
+    letterSpacing: 4,
     fontStyle: "italic",
+    textShadowColor: Colors.light.primaryLight,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 20,
   },
   appSubtitle: {
     fontSize: 14,
