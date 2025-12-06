@@ -7,6 +7,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { useTheme } from "@/hooks/useTheme";
+import { useAuth } from "@/contexts/AuthContext";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import * as Haptics from "expo-haptics";
 import Animated, {
@@ -139,6 +140,7 @@ function MenuIcon({ item, index, isDark, onPress }: MenuIconProps) {
 
 export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   const { isDark } = useTheme();
+  const { user } = useAuth();
 
   const handleNavigate = (screen: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -152,7 +154,7 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
         contentContainerStyle={styles.container}
       >
         <View style={styles.headerContainer}>
-          <ThemedText style={styles.appTitle}>Barakah</ThemedText>
+          <ThemedText style={styles.appTitle}>{user?.fullName || "Welcome"}</ThemedText>
           <ThemedText style={[styles.appSubtitle, { opacity: 0.6 }]}>Daily Organizer</ThemedText>
         </View>
 
