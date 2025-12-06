@@ -145,10 +145,28 @@ Preferred communication style: Simple, everyday language.
 - **Prettier**: Code formatting
 - **babel-plugin-module-resolver**: Path alias resolution
 
+## Authentication System (Local/Temporary)
+The app now includes a frontend-only authentication system:
+- **LoginScreen**: Email/password login with 3-attempt rate limiting (2 min cooldown)
+- **RegisterScreen**: User registration with fullName, email, password
+- **TopBar**: Shows logged-in user name with logout button
+- **AuthContext**: Manages authentication state across the app
+
+**Security Features (Frontend-Only):**
+- Password hashing using SHA256 (expo-crypto)
+- Secure credential storage using expo-secure-store (native) / AsyncStorage (web fallback)
+- Rate limiting on login attempts
+- Default role is "user" (no admin creation from frontend)
+
+**Note:** This is a temporary frontend-only solution. For production:
+- Create a separate backend project with proper server-side authentication
+- Use JWT tokens issued by the server
+- Store user data in a secure database
+
 ## No Backend/Database
-The application currently has no backend services or database connections. All data is ephemeral and stored in component state. Future integration points could include:
+The application currently has no backend services or database connections. User authentication data is stored locally on the device. Future integration points could include:
+- Backend API with proper authentication
 - Local database (SQLite with Drizzle ORM)
 - Cloud storage/sync services
-- Authentication providers (if multi-user support needed)
 - Analytics services
 - Push notification services
