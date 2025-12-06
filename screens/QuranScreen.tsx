@@ -278,11 +278,11 @@ function PageGroup({
           styles.groupHeader,
           {
             backgroundColor: isGroupComplete
-              ? (isDark ? Colors.dark.primaryDark : Colors.light.primaryLight)
-              : theme.backgroundSecondary,
+              ? (isDark ? Colors.dark.primaryLight : "#F8EDE8")
+              : (isDark ? theme.backgroundSecondary : "#FFFFFF"),
             borderColor: isGroupComplete
-              ? (isDark ? Colors.dark.primary : Colors.light.primaryDark)
-              : theme.border,
+              ? (isDark ? Colors.dark.primary : Colors.light.primary)
+              : (isDark ? theme.border : "#E8D4CA"),
           },
         ]}
         onPress={onToggle}
@@ -300,8 +300,8 @@ function PageGroup({
             <Feather name="check-circle" size={16} color={isDark ? Colors.dark.primary : Colors.light.primaryDark} />
           ) : null}
         </View>
-        <View style={[styles.groupBadge, { backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryLight }]}>
-          <ThemedText style={[styles.groupBadgeText, { color: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
+        <View style={[styles.groupBadge, { backgroundColor: isDark ? Colors.dark.primaryDark : "#F8EDE8" }]}>
+          <ThemedText style={[styles.groupBadgeText, { color: isDark ? Colors.dark.primary : Colors.light.primary }]}>
             {memorizedInGroup}/10
           </ThemedText>
         </View>
@@ -316,11 +316,11 @@ function PageGroup({
                 styles.pageCard,
                 {
                   backgroundColor: item.memorized
-                    ? (isDark ? Colors.dark.primaryDark : Colors.light.primaryLight)
-                    : theme.backgroundSecondary,
+                    ? (isDark ? Colors.dark.primaryLight : "#F8EDE8")
+                    : (isDark ? theme.backgroundSecondary : "#FFFFFF"),
                   borderColor: item.memorized
-                    ? (isDark ? Colors.dark.primary : Colors.light.primaryDark)
-                    : theme.border,
+                    ? (isDark ? Colors.dark.primary : Colors.light.primary)
+                    : (isDark ? theme.border : "#E8D4CA"),
                 },
               ]}
               onPress={() => onPagePress(item.page)}
@@ -335,7 +335,7 @@ function PageGroup({
                 <Feather name="edit-2" size={14} color={theme.textSecondary} />
               </Pressable>
               {item.memorized ? (
-                <View style={[styles.checkIcon, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
+                <View style={[styles.checkIcon, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primary }]}>
                   <Feather name="check" size={10} color="#FFFFFF" />
                 </View>
               ) : null}
@@ -431,7 +431,7 @@ export default function QuranScreen() {
           isDark={isDark}
         />
 
-        <View style={[styles.summaryCard, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }]}>
+        <View style={[styles.summaryCard, { backgroundColor: isDark ? theme.backgroundSecondary : "#FFFFFF", borderColor: isDark ? theme.border : "#E8D4CA" }]}>
           <View style={styles.summaryContent}>
             <View style={styles.summaryTextContainer}>
               <ThemedText style={styles.summaryTitle}>Memorization Progress</ThemedText>
@@ -439,19 +439,19 @@ export default function QuranScreen() {
                 {memorizedCount} of {totalPages} pages
               </ThemedText>
             </View>
-            <View style={[styles.progressCircle, { borderColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
-              <ThemedText style={[styles.progressPercent, { color: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
+            <View style={[styles.progressCircle, { borderColor: isDark ? Colors.dark.primary : Colors.light.primary }]}>
+              <ThemedText style={[styles.progressPercent, { color: isDark ? Colors.dark.primary : Colors.light.primary }]}>
                 {Math.round(progress)}%
               </ThemedText>
             </View>
           </View>
-          <View style={[styles.progressContainer, { backgroundColor: theme.backgroundTertiary }]}>
+          <View style={[styles.progressContainer, { backgroundColor: isDark ? theme.backgroundTertiary : "#F5E6DE" }]}>
             <View
               style={[
                 styles.progressBar,
                 {
                   width: `${progress}%`,
-                  backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark,
+                  backgroundColor: isDark ? Colors.dark.primary : Colors.light.primary,
                 },
               ]}
             />
