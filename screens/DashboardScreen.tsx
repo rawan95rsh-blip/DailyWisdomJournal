@@ -3,7 +3,6 @@ import { View, StyleSheet, Pressable, Platform } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "@/navigation/MainStackNavigator";
-import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { useTheme } from "@/hooks/useTheme";
@@ -90,37 +89,31 @@ function MenuCard({ item, index, isDark, onPress }: MenuCardProps) {
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
     >
-      <View style={styles.cardContent}>
-        <View style={styles.iconWrapper}>
-          <Animated.View
-            style={[
-              styles.glowOuter,
-              glowStyle,
-              { backgroundColor: isDark ? "#E2B3C2" : "#E2B3C2" },
-            ]}
-          />
-          <Animated.View
-            style={[
-              styles.glowMiddle,
-              glowStyle,
-              { backgroundColor: isDark ? "#E2B3C2" : "#E2B3C2" },
-            ]}
-          />
-          <View
-            style={[
-              styles.menuIconContainer,
-              {
-                backgroundColor: isDark ? "#E2B3C2" : "#E2B3C2",
-                borderColor: isDark ? "#781727" : "#AC5B67",
-              },
-            ]}
-          >
-            <Feather name={item.icon as any} size={28} color="#4E0714" />
-          </View>
-        </View>
-        <ThemedText style={styles.menuTitle}>{item.title}</ThemedText>
-        <View style={styles.arrowContainer}>
-          <Feather name="chevron-left" size={20} color={isDark ? "#E2B3C2" : "#781727"} />
+      <View style={styles.iconWrapper}>
+        <Animated.View
+          style={[
+            styles.glowOuter,
+            glowStyle,
+            { backgroundColor: isDark ? "#E2B3C2" : "#E2B3C2" },
+          ]}
+        />
+        <Animated.View
+          style={[
+            styles.glowMiddle,
+            glowStyle,
+            { backgroundColor: isDark ? "#E2B3C2" : "#E2B3C2" },
+          ]}
+        />
+        <View
+          style={[
+            styles.menuIconContainer,
+            {
+              backgroundColor: isDark ? "#E2B3C2" : "#E2B3C2",
+              borderColor: isDark ? "#781727" : "#AC5B67",
+            },
+          ]}
+        >
+          <Feather name={item.icon as any} size={28} color="#4E0714" />
         </View>
       </View>
     </AnimatedPressable>
@@ -175,29 +168,26 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: "center",
     paddingVertical: Spacing.xl,
+    paddingHorizontal: Spacing.lg,
   },
   menuContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
     alignItems: "center",
-    gap: Spacing.lg,
+    gap: Spacing.xl,
   },
   menuItem: {
-    width: "88%",
-    borderRadius: 24,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
     overflow: "visible",
-  },
-  cardContent: {
-    flexDirection: "row-reverse",
     alignItems: "center",
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-    borderRadius: 24,
-    backgroundColor: "rgba(226, 179, 194, 0.15)",
-    borderWidth: 1,
-    borderColor: "rgba(226, 179, 194, 0.3)",
+    justifyContent: "center",
   },
   iconWrapper: {
-    width: 64,
-    height: 64,
+    width: 72,
+    height: 72,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -262,20 +252,5 @@ const styles = StyleSheet.create({
         boxShadow: "0 4px 12px rgba(78, 7, 20, 0.2)",
       },
     }),
-  },
-  menuTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    flex: 1,
-    textAlign: "right",
-    marginRight: Spacing.md,
-  },
-  arrowContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(226, 179, 194, 0.2)",
   },
 });
