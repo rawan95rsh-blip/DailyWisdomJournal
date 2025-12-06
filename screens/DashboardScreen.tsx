@@ -103,7 +103,7 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
     });
   };
 
-  const topRow = [
+  const menuItems = [
     {
       id: "quran",
       title: "القرآن",
@@ -122,9 +122,6 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
       icon: "book-open",
       screen: "Reading" as keyof MainStackParamList,
     },
-  ];
-
-  const middleRow = [
     {
       id: "exercise",
       title: "التمارين",
@@ -143,9 +140,6 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
       icon: "dollar-sign",
       screen: "Budget" as keyof MainStackParamList,
     },
-  ];
-
-  const bottomRow = [
     {
       id: "profile",
       title: "الملف الشخصي",
@@ -167,8 +161,7 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
         contentContainerStyle={styles.container}
       >
         <View style={styles.menuContainer}>
-        <View style={styles.menuRow}>
-          {topRow.map((item, index) => (
+          {menuItems.map((item, index) => (
             <MenuCard
               key={item.id}
               item={item}
@@ -178,31 +171,6 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
               onPress={() => handleNavigate(item.screen)}
             />
           ))}
-        </View>
-        <View style={styles.menuRow}>
-          {middleRow.map((item, index) => (
-            <MenuCard
-              key={item.id}
-              item={item}
-              index={index + 3}
-              theme={theme}
-              isDark={isDark}
-              onPress={() => handleNavigate(item.screen)}
-            />
-          ))}
-        </View>
-        <View style={styles.menuRow}>
-          {bottomRow.map((item, index) => (
-            <MenuCard
-              key={item.id}
-              item={item}
-              index={index + 6}
-              theme={theme}
-              isDark={isDark}
-              onPress={() => handleNavigate(item.screen)}
-            />
-          ))}
-        </View>
         </View>
       </ScreenScrollView>
     </ThemedView>
@@ -215,21 +183,19 @@ const styles = StyleSheet.create({
   },
   container: {
     flexGrow: 1,
-    justifyContent: "center",
+    paddingVertical: Spacing.xl,
   },
   menuContainer: {
     alignItems: "center",
-    gap: Spacing["2xl"],
-  },
-  menuRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: Spacing["3xl"],
+    gap: Spacing.lg,
   },
   menuItem: {
+    flexDirection: "row-reverse",
     alignItems: "center",
-    gap: Spacing.sm,
-    width: 80,
+    gap: Spacing.md,
+    width: "80%",
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
   },
   menuIconContainer: {
     width: 56,
@@ -239,8 +205,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   menuTitle: {
-    fontSize: 13,
+    fontSize: 16,
     fontWeight: "500",
-    textAlign: "center",
+    flex: 1,
+    textAlign: "right",
   },
 });
