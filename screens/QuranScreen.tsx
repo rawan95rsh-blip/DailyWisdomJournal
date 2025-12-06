@@ -117,7 +117,7 @@ function CounterCircle({ count, maxCount, onPress, onLongPress, theme, isDark }:
       onLongPress={onLongPress}
     >
       <View style={styles.counterContent}>
-        <ThemedText style={styles.counterLabel}>Daily Count</ThemedText>
+        <ThemedText style={styles.counterLabel}>Repetition</ThemedText>
         <ThemedText style={[styles.counterHint, { color: theme.textSecondary }]}>
           Tap to count, hold to reset
         </ThemedText>
