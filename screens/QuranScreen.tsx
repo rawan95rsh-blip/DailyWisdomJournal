@@ -3,6 +3,7 @@ import { View, StyleSheet, Pressable, TextInput, Modal } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
+import { StreakRoad } from "@/components/StreakRoad";
 import { useTheme } from "@/hooks/useTheme";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
 import { FloatingHomeButton } from "@/components/FloatingHomeButton";
@@ -431,32 +432,7 @@ export default function QuranScreen() {
           isDark={isDark}
         />
 
-        <View style={[styles.summaryCard, { backgroundColor: isDark ? theme.backgroundSecondary : "#FFFFFF", borderColor: isDark ? theme.border : "#E8D4CA" }]}>
-          <View style={styles.summaryContent}>
-            <View style={styles.summaryTextContainer}>
-              <ThemedText style={styles.summaryTitle}>Memorization Progress</ThemedText>
-              <ThemedText style={[styles.summarySubtitle, { color: theme.textSecondary }]}>
-                {memorizedCount} of {totalPages} pages
-              </ThemedText>
-            </View>
-            <View style={[styles.progressCircle, { borderColor: isDark ? Colors.dark.primary : Colors.light.primary }]}>
-              <ThemedText style={[styles.progressPercent, { color: isDark ? Colors.dark.primary : Colors.light.primary }]}>
-                {Math.round(progress)}%
-              </ThemedText>
-            </View>
-          </View>
-          <View style={[styles.progressContainer, { backgroundColor: isDark ? theme.backgroundTertiary : "#F5E6DE" }]}>
-            <View
-              style={[
-                styles.progressBar,
-                {
-                  width: `${progress}%`,
-                  backgroundColor: isDark ? Colors.dark.primary : Colors.light.primary,
-                },
-              ]}
-            />
-          </View>
-        </View>
+        <StreakRoad />
 
         <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
           Memorized Pages

@@ -2,7 +2,7 @@ import React from "react";
 import { View, StyleSheet, Image, Platform, Text } from "react-native";
 
 import { Spacing, Colors } from "@/constants/theme";
-import { useTheme } from "@/contexts/ThemeContext";
+import { useTheme } from "@/hooks/useTheme";
 
 interface HeaderTitleProps {
   title: string;

@@ -9,6 +9,7 @@ import { StatusBar } from "expo-status-bar";
 import MainStackNavigator from "@/navigation/MainStackNavigator";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { StreakProvider } from "@/contexts/StreakContext";
 
 export default function App() {
   return (
@@ -17,9 +18,11 @@ export default function App() {
         <GestureHandlerRootView style={styles.root}>
           <KeyboardProvider>
             <AuthProvider>
-              <NavigationContainer>
-                <MainStackNavigator />
-              </NavigationContainer>
+              <StreakProvider>
+                <NavigationContainer>
+                  <MainStackNavigator />
+                </NavigationContainer>
+              </StreakProvider>
             </AuthProvider>
             <StatusBar style="auto" />
           </KeyboardProvider>
