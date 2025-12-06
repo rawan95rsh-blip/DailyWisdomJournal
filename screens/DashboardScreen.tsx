@@ -30,13 +30,13 @@ type DashboardScreenProps = {
 };
 
 const menuItems = [
-  { id: "quran", title: "Quran", icon: "book", color: "#FFD700", bgColor: "#4E0714" },
+  { id: "quran", title: "Quran", icon: "book", color: "#FFFFFF", bgColor: "#4E0714" },
   { id: "lessons", title: "Lessons", icon: "headphones", color: "#4E0714", bgColor: "#E2B3C2" },
-  { id: "reading", title: "Reading", icon: "book-open", color: "#FFFFFF", bgColor: "#781727" },
-  { id: "exercise", title: "Exercise", icon: "activity", color: "#4E0714", bgColor: "#EFD4C4" },
-  { id: "nutrition", title: "Nutrition", icon: "coffee", color: "#FFFFFF", bgColor: "#AC5B67" },
-  { id: "budget", title: "Budget", icon: "dollar-sign", color: "#4E0714", bgColor: "#E2B3C2" },
-  { id: "profile", title: "Profile", icon: "user", color: "#E2B3C2", bgColor: "#4E0714" },
+  { id: "reading", title: "Reading", icon: "bookmark", color: "#FFFFFF", bgColor: "#781727" },
+  { id: "exercise", title: "Exercise", icon: "heart", color: "#781727", bgColor: "#EFD4C4" },
+  { id: "nutrition", title: "Nutrition", icon: "sun", color: "#FFFFFF", bgColor: "#AC5B67" },
+  { id: "budget", title: "Budget", icon: "credit-card", color: "#4E0714", bgColor: "#E2B3C2" },
+  { id: "profile", title: "Profile", icon: "smile", color: "#FFFFFF", bgColor: "#781727" },
 ];
 
 type MenuIconProps = {
@@ -107,7 +107,7 @@ function MenuIcon({ item, index, isDark, onPress }: MenuIconProps) {
         <Animated.View style={[styles.glowOuter, { backgroundColor: item.bgColor }, glowStyle]} />
         <Animated.View style={[styles.glowInner, { backgroundColor: item.bgColor }, innerGlowStyle]} />
         <View style={[styles.iconCircle, { backgroundColor: item.bgColor }]}>
-          <Feather name={item.icon as any} size={26} color={item.color} />
+          <Feather name={item.icon as any} size={28} color={item.color} />
         </View>
       </AnimatedPressable>
       <ThemedText style={styles.iconLabel}>{item.title}</ThemedText>
@@ -238,23 +238,25 @@ const styles = StyleSheet.create({
     }),
   },
   iconCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: "center",
     justifyContent: "center",
+    borderWidth: 3,
+    borderColor: "rgba(255,255,255,0.3)",
     ...Platform.select({
       ios: {
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.25,
+        shadowRadius: 10,
       },
       android: {
-        elevation: 6,
+        elevation: 8,
       },
       web: {
-        boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
+        boxShadow: "0 6px 20px rgba(0,0,0,0.25)",
       },
     }),
   },
