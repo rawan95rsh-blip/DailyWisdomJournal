@@ -74,14 +74,14 @@ function MenuCard({ item, index, theme, isDark, onPress }: MenuCardProps) {
         style={[
           styles.menuIconContainer,
           {
-            backgroundColor: isDark ? "#781727" : "#781727",
+            backgroundColor: isDark ? "#E2B3C2" : "#E2B3C2",
           },
         ]}
       >
         <Feather
           name={item.icon as any}
           size={24}
-          color="#FFFFFF"
+          color="#4E0714"
         />
       </View>
       <ThemedText style={styles.menuTitle}>{item.title}</ThemedText>
