@@ -152,8 +152,8 @@ function CounterCircle({ count, maxCount, onPress, onLongPress, theme, isDark }:
       colorProgress,
       [0, 0.5, 1],
       isDark 
-        ? ['#3D252B', '#4A2040', '#5D3060'] 
-        : ['#F5E6E8', '#F0D0E0', '#E8C0D8']
+        ? ['#F5E6DE', '#F8EDE8', '#FAF0EC'] 
+        : ['#FFFFFF', '#FBF5F2', '#F8EDE8']
     );
     return { backgroundColor: bgColor };
   });
@@ -194,8 +194,8 @@ function CounterCircle({ count, maxCount, onPress, onLongPress, theme, isDark }:
             style={[
               styles.innerCircle,
               {
-                backgroundColor: isDark ? '#2D1A1F' : '#FFF',
-                borderColor: isComplete ? '#FFD700' : (isDark ? Colors.dark.primary : Colors.light.primaryDark),
+                backgroundColor: isDark ? '#FFFFFF' : '#FFFFFF',
+                borderColor: isComplete ? '#FFD700' : (isDark ? Colors.dark.primary : Colors.light.primary),
               },
               innerCircleStyle,
             ]}
