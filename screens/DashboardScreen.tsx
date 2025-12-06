@@ -4,8 +4,11 @@ import { Feather } from "@expo/vector-icons";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "@/navigation/MainStackNavigator";
 import { ThemedText } from "@/components/ThemedText";
+import { ThemedView } from "@/components/ThemedView";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
+import { TopBar } from "@/components/TopBar";
 import { useTheme } from "@/hooks/useTheme";
+import { useAuth } from "@/contexts/AuthContext";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
 import * as Haptics from "expo-haptics";
 import Animated, {
@@ -91,6 +94,14 @@ function MenuCard({ item, index, theme, isDark, onPress }: MenuCardProps) {
 
 export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   const { theme, isDark } = useTheme();
+  const { isAuthenticated } = useAuth();
+
+  const handleLogout = () => {
+    navigation.reset({
+      index: 0,
+      routes: [{ name: "Login" }],
+    });
+  };
 
   const topRow = [
     {
@@ -149,11 +160,13 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   };
 
   return (
-    <ScreenScrollView
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.container}
-    >
-      <View style={styles.menuContainer}>
+    <ThemedView style={styles.rootContainer}>
+      {isAuthenticated ? <TopBar onLogout={handleLogout} /> : null}
+      <ScreenScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.container}
+      >
+        <View style={styles.menuContainer}>
         <View style={styles.menuRow}>
           {topRow.map((item, index) => (
             <MenuCard
@@ -190,12 +203,16 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
             />
           ))}
         </View>
-      </View>
-    </ScreenScrollView>
+        </View>
+      </ScreenScrollView>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
+  rootContainer: {
+    flex: 1,
+  },
   container: {
     flexGrow: 1,
     justifyContent: "center",

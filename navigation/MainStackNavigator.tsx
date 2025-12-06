@@ -10,11 +10,16 @@ import ReadingScreen from "@/screens/ReadingScreen";
 import ExerciseScreen from "@/screens/ExerciseScreen";
 import LessonsScreen from "@/screens/LessonsScreen";
 import BudgetScreen from "@/screens/BudgetScreen";
+import LoginScreen from "@/screens/LoginScreen";
+import RegisterScreen from "@/screens/RegisterScreen";
+import { useAuth } from "@/contexts/AuthContext";
 
 I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
 
 export type MainStackParamList = {
+  Login: undefined;
+  Register: undefined;
   Dashboard: undefined;
   Worship: undefined;
   Quran: undefined;
@@ -29,13 +34,27 @@ export type MainStackParamList = {
 const Stack = createNativeStackNavigator<MainStackParamList>();
 
 export default function MainStackNavigator() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return null;
+  }
+
   return (
     <Stack.Navigator
-      initialRouteName="Dashboard"
+      initialRouteName={isAuthenticated ? "Dashboard" : "Login"}
       screenOptions={{
         headerShown: false,
       }}
     >
+      <Stack.Screen
+        name="Login"
+        component={LoginScreen}
+      />
+      <Stack.Screen
+        name="Register"
+        component={RegisterScreen}
+      />
       <Stack.Screen
         name="Dashboard"
         component={DashboardScreen}
