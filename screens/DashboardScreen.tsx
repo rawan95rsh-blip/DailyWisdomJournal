@@ -83,7 +83,7 @@ function MenuCard({ item, index, theme, isDark, onPress }: MenuCardProps) {
       >
         <Feather
           name={item.icon as any}
-          size={24}
+          size={32}
           color="#4E0714"
         />
       </View>
@@ -183,30 +183,30 @@ const styles = StyleSheet.create({
   },
   container: {
     flexGrow: 1,
-    paddingVertical: Spacing.xl,
+    justifyContent: "center",
   },
   menuContainer: {
     alignItems: "center",
-    gap: Spacing.lg,
+    gap: Spacing.xl,
   },
   menuItem: {
     flexDirection: "row-reverse",
     alignItems: "center",
-    gap: Spacing.md,
-    width: "80%",
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    gap: Spacing.lg,
+    width: "85%",
+    paddingVertical: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
   },
   menuIconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
+    width: 72,
+    height: 72,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
   },
   menuTitle: {
-    fontSize: 16,
-    fontWeight: "500",
+    fontSize: 20,
+    fontWeight: "600",
     flex: 1,
     textAlign: "right",
   },
