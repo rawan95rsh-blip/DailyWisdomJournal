@@ -10,13 +10,10 @@ import * as Haptics from "expo-haptics";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  withDelay,
   withSpring,
   interpolate,
   Extrapolation,
 } from "react-native-reanimated";
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 type QuranPage = {
   page: number;
@@ -24,97 +21,168 @@ type QuranPage = {
   memorized: boolean;
 };
 
-const quranPagesData: QuranPage[] = [
-  { page: 1, firstWords: "بِسْمِ اللَّهِ", memorized: true },
-  { page: 2, firstWords: "الَّذِينَ", memorized: true },
-  { page: 3, firstWords: "تِلْكَ الرُّسُلُ", memorized: true },
-  { page: 4, firstWords: "يَا أَيُّهَا", memorized: true },
-  { page: 5, firstWords: "وَالْمُحْصَنَاتُ", memorized: true },
-  { page: 6, firstWords: "يَا أَهْلَ", memorized: false },
-  { page: 7, firstWords: "لَتَجِدَنَّ", memorized: false },
-  { page: 8, firstWords: "وَإِذَا سَمِعُوا", memorized: false },
-  { page: 9, firstWords: "يَا أَيُّهَا", memorized: false },
-  { page: 10, firstWords: "وَاتْلُ عَلَيْهِمْ", memorized: false },
-  { page: 11, firstWords: "وَلَوْ أَنَّهُمْ", memorized: false },
-  { page: 12, firstWords: "وَكَتَبْنَا", memorized: false },
-  { page: 13, firstWords: "أُولَٰئِكَ الَّذِينَ", memorized: false },
-  { page: 14, firstWords: "الْحَمْدُ لِلَّهِ", memorized: false },
-  { page: 15, firstWords: "وَهُوَ الَّذِي", memorized: false },
-  { page: 16, firstWords: "إِنَّ اللَّهَ", memorized: false },
-  { page: 17, firstWords: "وَمَا قَدَرُوا", memorized: false },
-  { page: 18, firstWords: "وَهَٰذَا كِتَابٌ", memorized: false },
-  { page: 19, firstWords: "وَتَمَّتْ كَلِمَتُ", memorized: false },
-  { page: 20, firstWords: "قَالَ الْمَلَأُ", memorized: false },
-];
+const generateInitialPages = (): QuranPage[] => {
+  const defaultWords: { [key: number]: string } = {
+    1: "بِسْمِ اللَّهِ",
+    2: "الَّذِينَ",
+    3: "تِلْكَ الرُّسُلُ",
+    4: "يَا أَيُّهَا",
+    5: "وَالْمُحْصَنَاتُ",
+    6: "يَا أَهْلَ",
+    7: "لَتَجِدَنَّ",
+    8: "وَإِذَا سَمِعُوا",
+    9: "يَا أَيُّهَا",
+    10: "وَاتْلُ عَلَيْهِمْ",
+  };
 
-type PageCardProps = {
-  item: QuranPage;
-  index: number;
-  theme: any;
-  isDark: boolean;
-  onPress: () => void;
-  onEdit: () => void;
+  const pages: QuranPage[] = [];
+  for (let i = 1; i <= 600; i++) {
+    pages.push({
+      page: i,
+      firstWords: defaultWords[i] || `صفحة ${i}`,
+      memorized: i <= 5,
+    });
+  }
+  return pages;
 };
 
-function PageCard({ item, index, theme, isDark, onPress, onEdit }: PageCardProps) {
-  const progress = useSharedValue(0);
+type PageGroupProps = {
+  groupIndex: number;
+  startPage: number;
+  endPage: number;
+  pages: QuranPage[];
+  isExpanded: boolean;
+  onToggle: () => void;
+  onPagePress: (page: number) => void;
+  onPageEdit: (page: QuranPage) => void;
+  theme: any;
+  isDark: boolean;
+};
 
-  useEffect(() => {
-    progress.value = withDelay(index * 40, withSpring(1, { damping: 15 }));
-  }, []);
-
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      opacity: interpolate(progress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
-      transform: [
-        { scale: interpolate(progress.value, [0, 1], [0.8, 1], Extrapolation.CLAMP) },
-      ],
-    };
-  });
+function PageGroup({ 
+  groupIndex, 
+  startPage, 
+  endPage, 
+  pages, 
+  isExpanded, 
+  onToggle, 
+  onPagePress, 
+  onPageEdit,
+  theme, 
+  isDark 
+}: PageGroupProps) {
+  const groupPages = pages.filter(p => p.page >= startPage && p.page <= endPage);
+  const memorizedInGroup = groupPages.filter(p => p.memorized).length;
 
   return (
-    <AnimatedPressable
-      style={[
-        styles.pageCard,
-        {
-          backgroundColor: item.memorized
-            ? (isDark ? Colors.dark.primaryDark : Colors.light.primaryLight)
-            : theme.backgroundSecondary,
-          borderColor: item.memorized
-            ? (isDark ? Colors.dark.primary : Colors.light.primaryDark)
-            : theme.border,
-        },
-        animatedStyle,
-      ]}
-      onPress={onPress}
-    >
-      <ThemedText style={[styles.pageNumber, { color: theme.textSecondary }]}>
-        {item.page}
-      </ThemedText>
-      <ThemedText style={styles.firstWords} numberOfLines={1}>
-        {item.firstWords}
-      </ThemedText>
-      <Pressable onPress={onEdit} style={styles.editButton}>
-        <Feather name="edit-2" size={14} color={theme.textSecondary} />
+    <View style={styles.groupContainer}>
+      <Pressable
+        style={[
+          styles.groupHeader,
+          {
+            backgroundColor: theme.backgroundSecondary,
+            borderColor: theme.border,
+          },
+        ]}
+        onPress={onToggle}
+      >
+        <View style={styles.groupHeaderLeft}>
+          <Feather
+            name={isExpanded ? "chevron-down" : "chevron-right"}
+            size={20}
+            color={theme.text}
+          />
+          <ThemedText style={styles.groupTitle}>
+            Pages {startPage} - {endPage}
+          </ThemedText>
+        </View>
+        <View style={[styles.groupBadge, { backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryLight }]}>
+          <ThemedText style={[styles.groupBadgeText, { color: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
+            {memorizedInGroup}/10
+          </ThemedText>
+        </View>
       </Pressable>
-      {item.memorized ? (
-        <View style={[styles.checkIcon, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
-          <Feather name="check" size={10} color="#FFFFFF" />
+
+      {isExpanded ? (
+        <View style={styles.groupContent}>
+          {groupPages.map((item) => (
+            <Pressable
+              key={item.page}
+              style={[
+                styles.pageCard,
+                {
+                  backgroundColor: item.memorized
+                    ? (isDark ? Colors.dark.primaryDark : Colors.light.primaryLight)
+                    : theme.backgroundSecondary,
+                  borderColor: item.memorized
+                    ? (isDark ? Colors.dark.primary : Colors.light.primaryDark)
+                    : theme.border,
+                },
+              ]}
+              onPress={() => onPagePress(item.page)}
+            >
+              <ThemedText style={[styles.pageNumber, { color: theme.textSecondary }]}>
+                {item.page}
+              </ThemedText>
+              <ThemedText style={styles.firstWords} numberOfLines={1}>
+                {item.firstWords}
+              </ThemedText>
+              <Pressable onPress={() => onPageEdit(item)} style={styles.editButton}>
+                <Feather name="edit-2" size={14} color={theme.textSecondary} />
+              </Pressable>
+              {item.memorized ? (
+                <View style={[styles.checkIcon, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
+                  <Feather name="check" size={10} color="#FFFFFF" />
+                </View>
+              ) : null}
+            </Pressable>
+          ))}
         </View>
       ) : null}
-    </AnimatedPressable>
+    </View>
   );
 }
 
 export default function QuranScreen() {
   const { theme, isDark } = useTheme();
-  const [pages, setPages] = useState<QuranPage[]>(quranPagesData);
-  const [modalVisible, setModalVisible] = useState(false);
+  const [pages, setPages] = useState<QuranPage[]>(generateInitialPages);
+  const [expandedGroups, setExpandedGroups] = useState<Set<number>>(new Set([0]));
   const [editModalVisible, setEditModalVisible] = useState(false);
-  const [newPageNumber, setNewPageNumber] = useState("");
-  const [newFirstWords, setNewFirstWords] = useState("");
   const [editingPage, setEditingPage] = useState<QuranPage | null>(null);
   const [editText, setEditText] = useState("");
+  const [counter, setCounter] = useState(0);
+  const MAX_COUNT = 40;
+
+  const counterProgress = useSharedValue(0);
+
+  useEffect(() => {
+    counterProgress.value = withSpring(counter / MAX_COUNT, { damping: 15 });
+  }, [counter]);
+
+  const incrementCounter = () => {
+    if (counter < MAX_COUNT) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      setCounter(counter + 1);
+    } else {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+  };
+
+  const resetCounter = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setCounter(0);
+  };
+
+  const toggleGroup = (groupIndex: number) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    const newExpanded = new Set(expandedGroups);
+    if (newExpanded.has(groupIndex)) {
+      newExpanded.delete(groupIndex);
+    } else {
+      newExpanded.add(groupIndex);
+    }
+    setExpandedGroups(newExpanded);
+  };
 
   const toggleMemorized = (pageNum: number) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -141,41 +209,53 @@ export default function QuranScreen() {
     setEditText("");
   };
 
-  const addNewPage = () => {
-    if (!newPageNumber || !newFirstWords) return;
-    
-    const pageNum = parseInt(newPageNumber);
-    if (isNaN(pageNum) || pageNum < 1 || pageNum > 604) return;
-    if (pages.some(p => p.page === pageNum)) return;
-
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const newPage: QuranPage = {
-      page: pageNum,
-      firstWords: newFirstWords,
-      memorized: false,
-    };
-    
-    const updatedPages = [...pages, newPage].sort((a, b) => a.page - b.page);
-    setPages(updatedPages);
-    setNewPageNumber("");
-    setNewFirstWords("");
-    setModalVisible(false);
-  };
-
   const memorizedCount = pages.filter(p => p.memorized).length;
-  const progress = (memorizedCount / pages.length) * 100;
+  const totalPages = pages.length;
+  const progress = (memorizedCount / totalPages) * 100;
+
+  const groups = Array.from({ length: 60 }, (_, i) => ({
+    index: i,
+    startPage: i * 10 + 1,
+    endPage: Math.min((i + 1) * 10, 600),
+  }));
 
   return (
     <>
       <ScreenScrollView showsVerticalScrollIndicator={false}>
         <ThemedText style={styles.title}>Quran Memorization</ThemedText>
 
+        <Pressable
+          style={[styles.counterContainer, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }]}
+          onPress={incrementCounter}
+          onLongPress={resetCounter}
+        >
+          <View style={styles.counterContent}>
+            <ThemedText style={styles.counterLabel}>Daily Count</ThemedText>
+            <ThemedText style={[styles.counterHint, { color: theme.textSecondary }]}>
+              Tap to count, hold to reset
+            </ThemedText>
+          </View>
+          <View style={[styles.counterCircle, { borderColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
+            <View 
+              style={[
+                styles.counterFill, 
+                { 
+                  backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark,
+                  height: `${(counter / MAX_COUNT) * 100}%`,
+                }
+              ]} 
+            />
+            <ThemedText style={styles.counterText}>{counter}</ThemedText>
+            <ThemedText style={[styles.counterMax, { color: theme.textSecondary }]}>/{MAX_COUNT}</ThemedText>
+          </View>
+        </Pressable>
+
         <View style={[styles.summaryCard, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }]}>
           <View style={styles.summaryContent}>
             <View style={styles.summaryTextContainer}>
               <ThemedText style={styles.summaryTitle}>Memorization Progress</ThemedText>
               <ThemedText style={[styles.summarySubtitle, { color: theme.textSecondary }]}>
-                {memorizedCount} of {pages.length} pages
+                {memorizedCount} of {totalPages} pages
               </ThemedText>
             </View>
             <View style={[styles.progressCircle, { borderColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
@@ -197,92 +277,30 @@ export default function QuranScreen() {
           </View>
         </View>
 
-        <View style={styles.sectionHeader}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-            Memorized Pages
-          </ThemedText>
-          <Pressable
-            style={[styles.addButton, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}
-            onPress={() => setModalVisible(true)}
-          >
-            <Feather name="plus" size={18} color="#FFFFFF" />
-          </Pressable>
-        </View>
+        <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          Memorized Pages
+        </ThemedText>
 
-        <View style={styles.pagesGrid}>
-          {pages.map((item, index) => (
-            <PageCard
-              key={item.page}
-              item={item}
-              index={index}
-              theme={theme}
-              isDark={isDark}
-              onPress={() => toggleMemorized(item.page)}
-              onEdit={() => openEditModal(item)}
-            />
-          ))}
-        </View>
+        {groups.map((group) => (
+          <PageGroup
+            key={group.index}
+            groupIndex={group.index}
+            startPage={group.startPage}
+            endPage={group.endPage}
+            pages={pages}
+            isExpanded={expandedGroups.has(group.index)}
+            onToggle={() => toggleGroup(group.index)}
+            onPagePress={toggleMemorized}
+            onPageEdit={openEditModal}
+            theme={theme}
+            isDark={isDark}
+          />
+        ))}
 
         <ThemedText style={[styles.sourceText, { color: theme.textSecondary }]}>
           Source: Madina Mushaf - King Saud University
         </ThemedText>
       </ScreenScrollView>
-
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: isDark ? Colors.dark.backgroundSecondary : Colors.light.backgroundSecondary }]}>
-            <ThemedText style={styles.modalTitle}>Add New Page</ThemedText>
-            
-            <View style={styles.inputContainer}>
-              <ThemedText style={[styles.inputLabel, { color: theme.textSecondary }]}>
-                Page Number (1-604)
-              </ThemedText>
-              <TextInput
-                style={[styles.input, { backgroundColor: theme.backgroundSecondary, color: theme.text, borderColor: theme.border }]}
-                value={newPageNumber}
-                onChangeText={setNewPageNumber}
-                keyboardType="number-pad"
-                placeholder="e.g. 25"
-                placeholderTextColor={theme.textSecondary}
-              />
-            </View>
-
-            <View style={styles.inputContainer}>
-              <ThemedText style={[styles.inputLabel, { color: theme.textSecondary }]}>
-                First Words of Page (Arabic)
-              </ThemedText>
-              <TextInput
-                style={[styles.input, styles.arabicInput, { backgroundColor: theme.backgroundSecondary, color: theme.text, borderColor: theme.border }]}
-                value={newFirstWords}
-                onChangeText={setNewFirstWords}
-                placeholder="مثال: بِسْمِ اللَّهِ"
-                placeholderTextColor={theme.textSecondary}
-                textAlign="right"
-              />
-            </View>
-
-            <View style={styles.modalButtons}>
-              <Pressable
-                style={[styles.modalButton, styles.cancelButton, { borderColor: theme.border }]}
-                onPress={() => setModalVisible(false)}
-              >
-                <ThemedText>Cancel</ThemedText>
-              </Pressable>
-              <Pressable
-                style={[styles.modalButton, styles.confirmButton, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}
-                onPress={addNewPage}
-              >
-                <ThemedText style={{ color: "#FFFFFF" }}>Add</ThemedText>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </Modal>
 
       <Modal
         animationType="fade"
@@ -338,6 +356,51 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xl,
     textAlign: "center",
   },
+  counterContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    marginBottom: Spacing.lg,
+  },
+  counterContent: {
+    flex: 1,
+  },
+  counterLabel: {
+    fontSize: Typography.h4.fontSize,
+    fontWeight: Typography.h4.fontWeight,
+    marginBottom: Spacing.xs,
+  },
+  counterHint: {
+    fontSize: Typography.small.fontSize,
+  },
+  counterCircle: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    borderWidth: 4,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    position: "relative",
+  },
+  counterFill: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    opacity: 0.3,
+  },
+  counterText: {
+    fontSize: 24,
+    fontWeight: "700",
+  },
+  counterMax: {
+    fontSize: 12,
+    marginTop: -4,
+  },
   summaryCard: {
     padding: Spacing.lg,
     borderRadius: BorderRadius.md,
@@ -382,37 +445,53 @@ const styles = StyleSheet.create({
     height: "100%",
     borderRadius: BorderRadius.full,
   },
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: Spacing.md,
-  },
   sectionTitle: {
     fontSize: Typography.body.fontSize,
     fontWeight: "600",
+    marginBottom: Spacing.md,
   },
-  addButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+  groupContainer: {
+    marginBottom: Spacing.sm,
+  },
+  groupHeader: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "space-between",
+    padding: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 1,
   },
-  pagesGrid: {
-    flexDirection: "column",
+  groupHeaderLeft: {
+    flexDirection: "row",
     alignItems: "center",
     gap: Spacing.sm,
+  },
+  groupTitle: {
+    fontSize: Typography.body.fontSize,
+    fontWeight: "600",
+  },
+  groupBadge: {
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.sm,
+  },
+  groupBadgeText: {
+    fontSize: Typography.small.fontSize,
+    fontWeight: "600",
+  },
+  groupContent: {
+    paddingTop: Spacing.sm,
+    gap: Spacing.xs,
   },
   pageCard: {
     width: "100%",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
     borderRadius: BorderRadius.sm,
-    borderWidth: 1.5,
+    borderWidth: 1,
     position: "relative",
   },
   pageNumber: {
@@ -420,7 +499,7 @@ const styles = StyleSheet.create({
     minWidth: 30,
   },
   firstWords: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "600",
     flex: 1,
     textAlign: "center",
@@ -432,9 +511,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -5,
     right: -5,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
   },
