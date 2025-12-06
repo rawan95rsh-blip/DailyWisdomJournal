@@ -74,7 +74,7 @@ function MenuCard({ item, index, theme, isDark, onPress }: MenuCardProps) {
         style={[
           styles.menuIconContainer,
           {
-            backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark,
+            backgroundColor: isDark ? "#781727" : "#781727",
           },
         ]}
       >
