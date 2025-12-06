@@ -6,9 +6,7 @@ import { MainStackParamList } from "@/navigation/MainStackNavigator";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
-import { TopBar } from "@/components/TopBar";
 import { useTheme } from "@/hooks/useTheme";
-import { useAuth } from "@/contexts/AuthContext";
 import { Spacing } from "@/constants/theme";
 import * as Haptics from "expo-haptics";
 import Animated, {
@@ -131,14 +129,6 @@ function MenuCard({ item, index, isDark, onPress }: MenuCardProps) {
 
 export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   const { isDark } = useTheme();
-  const { isAuthenticated } = useAuth();
-
-  const handleLogout = () => {
-    navigation.reset({
-      index: 0,
-      routes: [{ name: "Login" }],
-    });
-  };
 
   const menuItems = [
     { id: "quran", title: "Quran", icon: "book", screen: "Quran" as keyof MainStackParamList },
@@ -157,7 +147,6 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
 
   return (
     <ThemedView style={styles.rootContainer}>
-      {isAuthenticated ? <TopBar onLogout={handleLogout} /> : null}
       <ScreenScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.container}
