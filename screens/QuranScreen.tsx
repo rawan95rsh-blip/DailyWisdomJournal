@@ -11,9 +11,14 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withSpring,
+  withRepeat,
+  withSequence,
+  withTiming,
   interpolate,
-  Extrapolation,
+  Easing,
 } from "react-native-reanimated";
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 type QuranPage = {
   page: number;
@@ -46,6 +51,126 @@ const generateInitialPages = (): QuranPage[] => {
   return pages;
 };
 
+type CounterCircleProps = {
+  count: number;
+  maxCount: number;
+  onPress: () => void;
+  onLongPress: () => void;
+  theme: any;
+  isDark: boolean;
+};
+
+function CounterCircle({ count, maxCount, onPress, onLongPress, theme, isDark }: CounterCircleProps) {
+  const glowPulse = useSharedValue(0);
+  const scaleAnim = useSharedValue(1);
+  const rotateAnim = useSharedValue(0);
+
+  useEffect(() => {
+    glowPulse.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      false
+    );
+  }, []);
+
+  const handlePress = () => {
+    scaleAnim.value = withSequence(
+      withSpring(1.15, { damping: 8, stiffness: 400 }),
+      withSpring(1, { damping: 10 })
+    );
+    rotateAnim.value = withSequence(
+      withSpring(5, { damping: 8 }),
+      withSpring(-5, { damping: 8 }),
+      withSpring(0, { damping: 10 })
+    );
+    onPress();
+  };
+
+  const glowStyle = useAnimatedStyle(() => ({
+    shadowOpacity: interpolate(glowPulse.value, [0, 1], [0.3, 0.8]),
+    shadowRadius: interpolate(glowPulse.value, [0, 1], [10, 25]),
+  }));
+
+  const circleStyle = useAnimatedStyle(() => ({
+    transform: [
+      { scale: scaleAnim.value },
+      { rotate: `${rotateAnim.value}deg` },
+    ],
+  }));
+
+  const progress = (count / maxCount) * 100;
+  const isComplete = count >= maxCount;
+
+  return (
+    <AnimatedPressable
+      style={[
+        styles.counterContainer,
+        {
+          backgroundColor: isDark ? "#3D252B" : Colors.light.primaryLight,
+          borderColor: isDark ? Colors.dark.primary : Colors.light.primaryDark,
+        },
+      ]}
+      onPress={handlePress}
+      onLongPress={onLongPress}
+    >
+      <View style={styles.counterContent}>
+        <ThemedText style={styles.counterLabel}>Daily Count</ThemedText>
+        <ThemedText style={[styles.counterHint, { color: theme.textSecondary }]}>
+          Tap to count, hold to reset
+        </ThemedText>
+        {isComplete ? (
+          <View style={styles.completeTag}>
+            <Feather name="award" size={14} color="#FFD700" />
+            <ThemedText style={styles.completeText}>Complete!</ThemedText>
+          </View>
+        ) : null}
+      </View>
+
+      <Animated.View
+        style={[
+          styles.counterCircleOuter,
+          {
+            shadowColor: isDark ? "#E2B3C2" : "#AC5B67",
+          },
+          glowStyle,
+        ]}
+      >
+        <Animated.View
+          style={[
+            styles.counterCircle,
+            {
+              borderColor: isComplete ? "#FFD700" : (isDark ? Colors.dark.primary : Colors.light.primaryDark),
+              backgroundColor: isDark ? "#2D1A1F" : "#FFF",
+            },
+            circleStyle,
+          ]}
+        >
+          <View
+            style={[
+              styles.counterFill,
+              {
+                backgroundColor: isComplete ? "#FFD700" : (isDark ? Colors.dark.primary : Colors.light.primaryDark),
+                height: `${progress}%`,
+              },
+            ]}
+          />
+          <View style={styles.counterTextContainer}>
+            <ThemedText style={[styles.counterText, isComplete && styles.counterTextComplete]}>
+              {count}
+            </ThemedText>
+            <ThemedText style={[styles.counterMax, { color: theme.textSecondary }]}>
+              /{maxCount}
+            </ThemedText>
+          </View>
+        </Animated.View>
+      </Animated.View>
+    </AnimatedPressable>
+  );
+}
+
 type PageGroupProps = {
   groupIndex: number;
   startPage: number;
@@ -59,20 +184,21 @@ type PageGroupProps = {
   isDark: boolean;
 };
 
-function PageGroup({ 
-  groupIndex, 
-  startPage, 
-  endPage, 
-  pages, 
-  isExpanded, 
-  onToggle, 
-  onPagePress, 
+function PageGroup({
+  groupIndex,
+  startPage,
+  endPage,
+  pages,
+  isExpanded,
+  onToggle,
+  onPagePress,
   onPageEdit,
-  theme, 
-  isDark 
+  theme,
+  isDark,
 }: PageGroupProps) {
   const groupPages = pages.filter(p => p.page >= startPage && p.page <= endPage);
   const memorizedInGroup = groupPages.filter(p => p.memorized).length;
+  const isGroupComplete = memorizedInGroup === 10;
 
   return (
     <View style={styles.groupContainer}>
@@ -80,8 +206,12 @@ function PageGroup({
         style={[
           styles.groupHeader,
           {
-            backgroundColor: theme.backgroundSecondary,
-            borderColor: theme.border,
+            backgroundColor: isGroupComplete
+              ? (isDark ? Colors.dark.primaryDark : Colors.light.primaryLight)
+              : theme.backgroundSecondary,
+            borderColor: isGroupComplete
+              ? (isDark ? Colors.dark.primary : Colors.light.primaryDark)
+              : theme.border,
           },
         ]}
         onPress={onToggle}
@@ -95,6 +225,9 @@ function PageGroup({
           <ThemedText style={styles.groupTitle}>
             Pages {startPage} - {endPage}
           </ThemedText>
+          {isGroupComplete ? (
+            <Feather name="check-circle" size={16} color={isDark ? Colors.dark.primary : Colors.light.primaryDark} />
+          ) : null}
         </View>
         <View style={[styles.groupBadge, { backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryLight }]}>
           <ThemedText style={[styles.groupBadgeText, { color: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
@@ -153,12 +286,6 @@ export default function QuranScreen() {
   const [counter, setCounter] = useState(0);
   const MAX_COUNT = 40;
 
-  const counterProgress = useSharedValue(0);
-
-  useEffect(() => {
-    counterProgress.value = withSpring(counter / MAX_COUNT, { damping: 15 });
-  }, [counter]);
-
   const incrementCounter = () => {
     if (counter < MAX_COUNT) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -199,7 +326,7 @@ export default function QuranScreen() {
 
   const saveEdit = () => {
     if (!editingPage || !editText.trim()) return;
-    
+
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setPages(pages.map(p =>
       p.page === editingPage.page ? { ...p, firstWords: editText.trim() } : p
@@ -224,31 +351,14 @@ export default function QuranScreen() {
       <ScreenScrollView showsVerticalScrollIndicator={false}>
         <ThemedText style={styles.title}>Quran Memorization</ThemedText>
 
-        <Pressable
-          style={[styles.counterContainer, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }]}
+        <CounterCircle
+          count={counter}
+          maxCount={MAX_COUNT}
           onPress={incrementCounter}
           onLongPress={resetCounter}
-        >
-          <View style={styles.counterContent}>
-            <ThemedText style={styles.counterLabel}>Daily Count</ThemedText>
-            <ThemedText style={[styles.counterHint, { color: theme.textSecondary }]}>
-              Tap to count, hold to reset
-            </ThemedText>
-          </View>
-          <View style={[styles.counterCircle, { borderColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
-            <View 
-              style={[
-                styles.counterFill, 
-                { 
-                  backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark,
-                  height: `${(counter / MAX_COUNT) * 100}%`,
-                }
-              ]} 
-            />
-            <ThemedText style={styles.counterText}>{counter}</ThemedText>
-            <ThemedText style={[styles.counterMax, { color: theme.textSecondary }]}>/{MAX_COUNT}</ThemedText>
-          </View>
-        </Pressable>
+          theme={theme}
+          isDark={isDark}
+        />
 
         <View style={[styles.summaryCard, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }]}>
           <View style={styles.summaryContent}>
@@ -271,7 +381,7 @@ export default function QuranScreen() {
                 {
                   width: `${progress}%`,
                   backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark,
-                }
+                },
               ]}
             />
           </View>
@@ -311,7 +421,7 @@ export default function QuranScreen() {
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: isDark ? Colors.dark.backgroundSecondary : Colors.light.backgroundSecondary }]}>
             <ThemedText style={styles.modalTitle}>Edit Page {editingPage?.page}</ThemedText>
-            
+
             <View style={styles.inputContainer}>
               <ThemedText style={[styles.inputLabel, { color: theme.textSecondary }]}>
                 First Words (Arabic)
@@ -361,25 +471,40 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     padding: Spacing.lg,
-    borderRadius: BorderRadius.md,
-    borderWidth: 1,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 2,
     marginBottom: Spacing.lg,
   },
   counterContent: {
     flex: 1,
   },
   counterLabel: {
-    fontSize: Typography.h4.fontSize,
-    fontWeight: Typography.h4.fontWeight,
+    fontSize: Typography.h3.fontSize,
+    fontWeight: Typography.h3.fontWeight,
     marginBottom: Spacing.xs,
   },
   counterHint: {
     fontSize: Typography.small.fontSize,
   },
+  completeTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.xs,
+    marginTop: Spacing.sm,
+  },
+  completeText: {
+    fontSize: Typography.small.fontSize,
+    fontWeight: "600",
+    color: "#FFD700",
+  },
+  counterCircleOuter: {
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 10,
+  },
   counterCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     borderWidth: 4,
     alignItems: "center",
     justifyContent: "center",
@@ -391,11 +516,17 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    opacity: 0.3,
+    opacity: 0.4,
+  },
+  counterTextContainer: {
+    alignItems: "center",
   },
   counterText: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: "700",
+  },
+  counterTextComplete: {
+    color: "#FFD700",
   },
   counterMax: {
     fontSize: 12,
