@@ -189,14 +189,17 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xl,
   },
   appTitle: {
-    fontSize: 36,
-    fontWeight: "800",
-    letterSpacing: 2,
+    fontSize: 42,
+    fontWeight: "300",
+    letterSpacing: 4,
+    textTransform: "uppercase",
   },
   appSubtitle: {
-    fontSize: 14,
-    marginTop: Spacing.xs,
-    letterSpacing: 1,
+    fontSize: 13,
+    marginTop: Spacing.sm,
+    letterSpacing: 3,
+    textTransform: "uppercase",
+    fontWeight: "300",
   },
   menuContainer: {
     flexDirection: "row",
