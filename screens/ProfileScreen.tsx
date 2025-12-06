@@ -113,8 +113,6 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
     );
   };
 
-  const selectedAvatarOption = avatarOptions[selectedAvatar];
-
   const stats = [
     { label: "Streak Days", value: "12", icon: "zap" },
     { label: "Weekly Tasks", value: "45", icon: "check-circle" },
@@ -124,25 +122,6 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
   return (
     <>
       <ScreenScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={[styles.welcomeSection, { backgroundColor: isDark ? Colors.dark.primaryDark : Colors.light.primaryLight }]}>
-          <View style={styles.welcomeContent}>
-            <View style={[styles.welcomeAvatar, { backgroundColor: selectedAvatarOption.bg }]}>
-              <Feather name={selectedAvatarOption.icon as any} size={28} color={selectedAvatarOption.color} />
-            </View>
-            <View style={styles.welcomeText}>
-              <ThemedText style={[styles.welcomeLabel, { color: theme.textSecondary }]}>Welcome</ThemedText>
-              <ThemedText style={styles.welcomeName}>{user?.fullName || "Guest"}</ThemedText>
-            </View>
-          </View>
-          <Pressable 
-            style={[styles.signOutButton, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}
-            onPress={handleLogout}
-          >
-            <Feather name="log-out" size={18} color="#FFFFFF" />
-            <ThemedText style={styles.signOutText}>Sign Out</ThemedText>
-          </Pressable>
-        </View>
-
         <View style={styles.avatarSection}>
           <ThemedText style={styles.sectionTitle}>Choose Avatar</ThemedText>
           <View style={styles.avatarGrid}>
@@ -297,6 +276,14 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
             </ThemedText>
           </Pressable>
         </View>
+
+        <Pressable 
+          style={[styles.signOutButton, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}
+          onPress={handleLogout}
+        >
+          <Feather name="log-out" size={18} color="#FFFFFF" />
+          <ThemedText style={styles.signOutText}>Sign Out</ThemedText>
+        </Pressable>
       </ScreenScrollView>
       <FloatingHomeButton />
     </>
@@ -307,46 +294,17 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 80,
   },
-  welcomeSection: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.md,
-    marginBottom: Spacing["2xl"],
-  },
-  welcomeContent: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.md,
-  },
-  welcomeAvatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  welcomeText: {
-    gap: Spacing.xs,
-  },
-  welcomeLabel: {
-    fontSize: Typography.small.fontSize,
-  },
-  welcomeName: {
-    fontSize: Typography.h4.fontSize,
-    fontWeight: Typography.h4.fontWeight,
-  },
   signOutButton: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: Spacing.sm,
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.md,
+    padding: Spacing.lg,
     borderRadius: BorderRadius.sm,
+    marginBottom: Spacing["2xl"],
   },
   signOutText: {
-    fontSize: Typography.small.fontSize,
+    fontSize: Typography.body.fontSize,
     fontWeight: "600",
     color: "#FFFFFF",
   },
