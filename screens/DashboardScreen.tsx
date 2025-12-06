@@ -180,6 +180,8 @@ const styles = StyleSheet.create({
   },
   container: {
     flexGrow: 1,
+    justifyContent: "center",
+    alignItems: "center",
     paddingVertical: Spacing["2xl"],
     paddingHorizontal: Spacing.lg,
   },
