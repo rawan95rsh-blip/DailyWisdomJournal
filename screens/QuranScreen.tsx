@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, StyleSheet, Pressable, TextInput, Modal, Switch } from "react-native";
+import { View, StyleSheet, Pressable, TextInput, Modal } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
@@ -52,11 +52,11 @@ type PageCardProps = {
   index: number;
   theme: any;
   isDark: boolean;
-  isHandwritten: boolean;
   onPress: () => void;
+  onEdit: () => void;
 };
 
-function PageCard({ item, index, theme, isDark, isHandwritten, onPress }: PageCardProps) {
+function PageCard({ item, index, theme, isDark, onPress, onEdit }: PageCardProps) {
   const progress = useSharedValue(0);
 
   useEffect(() => {
@@ -91,15 +91,12 @@ function PageCard({ item, index, theme, isDark, isHandwritten, onPress }: PageCa
       <ThemedText style={[styles.pageNumber, { color: theme.textSecondary }]}>
         {item.page}
       </ThemedText>
-      <ThemedText 
-        style={[
-          styles.firstWords, 
-          isHandwritten && styles.handwrittenText
-        ]} 
-        numberOfLines={1}
-      >
+      <ThemedText style={styles.firstWords} numberOfLines={1}>
         {item.firstWords}
       </ThemedText>
+      <Pressable onPress={onEdit} style={styles.editButton}>
+        <Feather name="edit-2" size={14} color={theme.textSecondary} />
+      </Pressable>
       {item.memorized ? (
         <View style={[styles.checkIcon, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}>
           <Feather name="check" size={10} color="#FFFFFF" />
@@ -113,9 +110,11 @@ export default function QuranScreen() {
   const { theme, isDark } = useTheme();
   const [pages, setPages] = useState<QuranPage[]>(quranPagesData);
   const [modalVisible, setModalVisible] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useState(false);
   const [newPageNumber, setNewPageNumber] = useState("");
   const [newFirstWords, setNewFirstWords] = useState("");
-  const [isHandwritten, setIsHandwritten] = useState(false);
+  const [editingPage, setEditingPage] = useState<QuranPage | null>(null);
+  const [editText, setEditText] = useState("");
 
   const toggleMemorized = (pageNum: number) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -124,9 +123,22 @@ export default function QuranScreen() {
     ));
   };
 
-  const toggleHandwritten = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setIsHandwritten(!isHandwritten);
+  const openEditModal = (page: QuranPage) => {
+    setEditingPage(page);
+    setEditText(page.firstWords);
+    setEditModalVisible(true);
+  };
+
+  const saveEdit = () => {
+    if (!editingPage || !editText.trim()) return;
+    
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setPages(pages.map(p =>
+      p.page === editingPage.page ? { ...p, firstWords: editText.trim() } : p
+    ));
+    setEditModalVisible(false);
+    setEditingPage(null);
+    setEditText("");
   };
 
   const addNewPage = () => {
@@ -185,22 +197,6 @@ export default function QuranScreen() {
           </View>
         </View>
 
-        <View style={[styles.styleToggle, { backgroundColor: theme.backgroundSecondary, borderColor: theme.border }]}>
-          <View style={styles.styleToggleContent}>
-            <Feather name="edit-3" size={20} color={theme.text} />
-            <ThemedText style={styles.styleToggleLabel}>Handwritten Style</ThemedText>
-          </View>
-          <Switch
-            value={isHandwritten}
-            onValueChange={toggleHandwritten}
-            trackColor={{
-              false: theme.border,
-              true: isDark ? Colors.dark.primary : Colors.light.primaryDark,
-            }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
-
         <View style={styles.sectionHeader}>
           <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
             Memorized Pages
@@ -221,8 +217,8 @@ export default function QuranScreen() {
               index={index}
               theme={theme}
               isDark={isDark}
-              isHandwritten={isHandwritten}
               onPress={() => toggleMemorized(item.page)}
+              onEdit={() => openEditModal(item)}
             />
           ))}
         </View>
@@ -288,6 +284,48 @@ export default function QuranScreen() {
         </View>
       </Modal>
 
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={editModalVisible}
+        onRequestClose={() => setEditModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: isDark ? Colors.dark.backgroundSecondary : Colors.light.backgroundSecondary }]}>
+            <ThemedText style={styles.modalTitle}>Edit Page {editingPage?.page}</ThemedText>
+            
+            <View style={styles.inputContainer}>
+              <ThemedText style={[styles.inputLabel, { color: theme.textSecondary }]}>
+                First Words (Arabic)
+              </ThemedText>
+              <TextInput
+                style={[styles.input, styles.arabicInput, { backgroundColor: theme.backgroundSecondary, color: theme.text, borderColor: theme.border }]}
+                value={editText}
+                onChangeText={setEditText}
+                placeholder="اكتب الآية هنا"
+                placeholderTextColor={theme.textSecondary}
+                textAlign="right"
+              />
+            </View>
+
+            <View style={styles.modalButtons}>
+              <Pressable
+                style={[styles.modalButton, styles.cancelButton, { borderColor: theme.border }]}
+                onPress={() => setEditModalVisible(false)}
+              >
+                <ThemedText>Cancel</ThemedText>
+              </Pressable>
+              <Pressable
+                style={[styles.modalButton, styles.confirmButton, { backgroundColor: isDark ? Colors.dark.primary : Colors.light.primaryDark }]}
+                onPress={saveEdit}
+              >
+                <ThemedText style={{ color: "#FFFFFF" }}>Save</ThemedText>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
       <FloatingHomeButton />
     </>
   );
@@ -304,7 +342,7 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.xl,
   },
   summaryContent: {
     flexDirection: "row",
@@ -343,24 +381,6 @@ const styles = StyleSheet.create({
   progressBar: {
     height: "100%",
     borderRadius: BorderRadius.full,
-  },
-  styleToggle: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: Spacing.md,
-    borderRadius: BorderRadius.sm,
-    borderWidth: 1,
-    marginBottom: Spacing.lg,
-  },
-  styleToggleContent: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.md,
-  },
-  styleToggleLabel: {
-    fontSize: Typography.body.fontSize,
-    fontWeight: "500",
   },
   sectionHeader: {
     flexDirection: "row",
@@ -405,10 +425,8 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "center",
   },
-  handwrittenText: {
-    fontStyle: "italic",
-    fontSize: 20,
-    letterSpacing: 1,
+  editButton: {
+    padding: Spacing.xs,
   },
   checkIcon: {
     position: "absolute",
