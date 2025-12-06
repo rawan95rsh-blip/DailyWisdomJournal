@@ -1,5 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
+import * as Crypto from "expo-crypto";
+import { Platform } from "react-native";
 
 export type UserRole = "admin" | "user";
 
@@ -24,9 +27,42 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const USERS_STORAGE_KEY = "@baraka_users";
 const CURRENT_USER_KEY = "@baraka_current_user";
 const LOGIN_ATTEMPTS_KEY = "@baraka_login_attempts";
+const CREDENTIALS_PREFIX = "baraka_cred_";
 
 const RATE_LIMIT_MAX_ATTEMPTS = 3;
 const RATE_LIMIT_COOLDOWN_MS = 2 * 60 * 1000;
+
+const hashPassword = async (password: string): Promise<string> => {
+  const digest = await Crypto.digestStringAsync(
+    Crypto.CryptoDigestAlgorithm.SHA256,
+    password
+  );
+  return digest;
+};
+
+const secureSet = async (key: string, value: string): Promise<void> => {
+  if (Platform.OS === "web") {
+    await AsyncStorage.setItem(key, value);
+  } else {
+    await SecureStore.setItemAsync(key, value);
+  }
+};
+
+const secureGet = async (key: string): Promise<string | null> => {
+  if (Platform.OS === "web") {
+    return await AsyncStorage.getItem(key);
+  } else {
+    return await SecureStore.getItemAsync(key);
+  }
+};
+
+const secureDelete = async (key: string): Promise<void> => {
+  if (Platform.OS === "web") {
+    await AsyncStorage.removeItem(key);
+  } else {
+    await SecureStore.deleteItemAsync(key);
+  }
+};
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -49,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const getUsers = async (): Promise<{ [email: string]: { user: User; password: string } }> => {
+  const getUsers = async (): Promise<{ [email: string]: User }> => {
     try {
       const usersData = await AsyncStorage.getItem(USERS_STORAGE_KEY);
       return usersData ? JSON.parse(usersData) : {};
@@ -58,8 +94,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const saveUsers = async (users: { [email: string]: { user: User; password: string } }) => {
+  const saveUsers = async (users: { [email: string]: User }) => {
     await AsyncStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+  };
+
+  const getPasswordHash = async (email: string): Promise<string | null> => {
+    const key = CREDENTIALS_PREFIX + email.replace(/[^a-zA-Z0-9]/g, "_");
+    return await secureGet(key);
+  };
+
+  const savePasswordHash = async (email: string, hashedPassword: string): Promise<void> => {
+    const key = CREDENTIALS_PREFIX + email.replace(/[^a-zA-Z0-9]/g, "_");
+    await secureSet(key, hashedPassword);
   };
 
   const getLoginAttempts = async (email: string): Promise<{ count: number; lastAttempt: number }> => {
@@ -110,14 +156,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const users = await getUsers();
     const userData = users[normalizedEmail];
 
-    if (!userData || userData.password !== password) {
+    if (!userData) {
+      await updateLoginAttempts(normalizedEmail, (attempts.count % RATE_LIMIT_MAX_ATTEMPTS) + 1);
+      return { success: false, error: "البريد الإلكتروني أو كلمة المرور غير صحيحة" };
+    }
+
+    const storedHash = await getPasswordHash(normalizedEmail);
+    const inputHash = await hashPassword(password);
+
+    if (!storedHash || storedHash !== inputHash) {
       await updateLoginAttempts(normalizedEmail, (attempts.count % RATE_LIMIT_MAX_ATTEMPTS) + 1);
       return { success: false, error: "البريد الإلكتروني أو كلمة المرور غير صحيحة" };
     }
 
     await clearLoginAttempts(normalizedEmail);
-    setUser(userData.user);
-    await AsyncStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userData.user));
+    setUser(userData);
+    await AsyncStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userData));
 
     return { success: true };
   };
@@ -150,7 +204,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       role: "user",
     };
 
-    users[normalizedEmail] = { user: newUser, password };
+    const hashedPassword = await hashPassword(password);
+    await savePasswordHash(normalizedEmail, hashedPassword);
+
+    users[normalizedEmail] = newUser;
     await saveUsers(users);
 
     setUser(newUser);
